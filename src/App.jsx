@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react'
-import { BookOpen, BrainCircuit, Calculator, Gamepad2, GraduationCap, Search, Sparkles, Trophy, ChevronLeft, Menu, X, Star, Play, Target, Flame, Clock3, CheckCircle2, ArrowRight, Lightbulb, Send, RotateCcw, Award, Layers, MessageCircle, Home, ChartNoAxesColumnIncreasing } from 'lucide-react'
+import { BookOpen, BrainCircuit, Calculator, Gamepad2, GraduationCap, Search, Sparkles, Trophy, ChevronLeft, Menu, X, Star, Target, CheckCircle2, ArrowRight, Lightbulb, Send, RotateCcw, Award, MessageCircle, Home } from 'lucide-react'
 
 const grades = [
   { n:7, title:'هفتم', color:'blue', desc:'شروعی شیرین برای دنیای ریاضی', chapters:['راهبردهای حل مسئله','عددهای صحیح','جبر و معادله','هندسه و استدلال','شمارنده‌ها و اعداد اول','سطح و حجم','توان و جذر','بردار و مختصات','آمار و احتمال'] },
