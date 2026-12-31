@@ -102,3 +102,21 @@ footer>.designer-credit strong{color:#ff79b5;font-size:14px;text-shadow:0 0 16px
 .lesson-explanation b{color:#7df0d7}
 .quiz-count-note{padding:10px 14px;border-radius:12px;background:#f6c45318;border:1px solid #f6c45355;color:#ffe4a0;line-height:1.9}
 .game-choice-card small{line-height:1.8}
+
+
+/* Detailed chapter lesson layout */
+.lesson-list{padding-right:22px;line-height:2.05;color:var(--text,#e9e8f4)}
+.lesson-list li{padding-right:5px;margin:5px 0}
+.lesson-concepts{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin:14px 0 24px}
+.lesson-concept{padding:14px 16px;border:1px solid rgba(128,150,220,.2);border-radius:15px;background:rgba(96,110,180,.08)}
+.lesson-concept b{display:block;color:#bfc9ff;margin-bottom:7px}
+.lesson-concept p{margin:0;line-height:1.9}
+.lesson-exercise{margin:16px 0;padding:16px;border:1px solid rgba(110,210,200,.2);border-radius:16px;background:rgba(36,170,160,.055)}
+.lesson-exercise> b{display:block;line-height:2;margin-bottom:12px}
+.lesson-exercise .practice-options{display:flex;flex-wrap:wrap;gap:9px}
+.lesson-exercise .practice-options button{min-width:76px}
+.warning-list li::marker{color:#f2bb67}
+.lesson-source{margin-top:24px;padding-top:12px;border-top:1px solid rgba(130,140,190,.18);font-size:.82rem;color:var(--muted,#a6a3bb);line-height:1.9}
+.lesson-card>h3{margin-top:26px}
+.lesson-card>p,.lesson-card li{line-height:2.05}
+@media(max-width:600px){.lesson-concepts{grid-template-columns:1fr}.lesson-exercise{padding:12px}.lesson-exercise .practice-options button{flex:1 1 42%}}
