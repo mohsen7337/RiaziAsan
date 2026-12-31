@@ -34,7 +34,8 @@ function App(){
  const startQuiz=async()=>{
   setQuizLoading(true);
   try{
-   const params=new URLSearchParams({grade:'7',track:'general',chapter:'1',limit:'100'});
+   const selectedType=quizMode==='choice'?'multiple_choice':quizMode==='written'?'constructed_response':'mixed';
+   const params=new URLSearchParams({grade:'7',track:'general',chapter:'1',limit:'100',type:selectedType});
    quizTopics.forEach(topic=>params.append('topic',topic));
    const response=await fetch('/api/questions?'+params.toString());
    const data=await response.json().catch(()=>({}));
