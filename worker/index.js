@@ -69,7 +69,7 @@ async function answerWithModels(env, messages) {
   const candidates = settled.map((item, index) => ({
     answer: item.status === "fulfilled" ? extractText(item.value) : "",
     model: index === 0 ? PRIMARY_MODEL : FALLBACK_MODEL
-  })).filter(item => item.answer.trim());
+  })).filter(item => item.answer.trim() && answerQuality(item.answer) > 0);
   if (!candidates.length) throw new Error("پاسخ‌گویی هوشمند فعلاً ممکن نیست. ممکن است سرویس یا سهمیهٔ مدل‌ها در دسترس نباشد؛ کمی بعد دوباره تلاش کن.");
   candidates.sort((a, b) => answerQuality(b.answer) - answerQuality(a.answer));
   const best = candidates[0];
