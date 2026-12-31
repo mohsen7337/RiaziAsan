@@ -111,7 +111,7 @@ export default {
       body.style = body.style === "formal" ? "formal" : "friendly";
       if (!text) return withCors(json({ error: "متنی برای خواندن ارسال نشده است." }, 400), request);
       const xmlEscape = value => value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&apos;");
-      const ssml = `<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xmlns:mstts="http://www.w3.org/2001/mstts" xml:lang="fa-IR"><voice name="${body.voice === "male" ? "fa-IR-Farid:DragonLatestNeural" : "fa-IR-Dilara:DragonLatestNeural"}"><prosody rate="${body.style === "formal" ? "-5%" : "+8%"}" pitch="${body.style === "formal" ? "-1%" : "+3%"}" volume="+5%">${xmlEscape(text)}</prosody></voice></speak>`;
+      const ssml = `<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xmlns:mstts="http://www.w3.org/2001/mstts" xml:lang="fa-IR"><voice name="${body.voice === "male" ? "fa-IR-FaridNeural" : "fa-IR-Dilara:DragonLatestNeural"}"><prosody rate="${body.style === "formal" ? "-5%" : "+8%"}" pitch="${body.style === "formal" ? "-1%" : "+3%"}" volume="+5%">${xmlEscape(text)}</prosody></voice></speak>`;
       const region = String(env.AZURE_SPEECH_REGION).trim().toLowerCase();
       if (!/^[a-z0-9-]+$/.test(region)) return withCors(json({ error: "منطقهٔ سرویس گفتار درست تنظیم نشده است." }, 500), request);
       try {
