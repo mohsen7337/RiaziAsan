@@ -72,7 +72,29 @@ export default {
       return new Response(null, { headers: corsHeaders(request) });
     }
     if (url.pathname === "/api/health") {
-      return withCors(json({ ok: true, service: "riazi-asan-ai", freeOnly: true, dailyQuota: "Cloudflare Workers AI free allocation; subject to provider limits" }), request);
+      let connected = false;
+      if (env.AI && typeof env.AI.run === "function") {
+        try {
+          await env.AI.run(PRIMARY_MODEL, {
+            messages: [{ role: "user", content: "فقط بنویس: آماده" }],
+            max_tokens: 8,
+            temperature: 0
+          });
+          connected = true;
+        } catch {
+          try {
+            await env.AI.run(FALLBACK_MODEL, {
+              messages: [{ role: "user", content: "فقط بنویس: آماده" }],
+              max_tokens: 8,
+              temperature: 0
+            });
+            connected = true;
+          } catch {
+            connected = false;
+          }
+        }
+      }
+      return withCors(json({ ok: true, service: "riazi-asan-ai", connected }), request);
     }
     if (url.pathname === "/api/questions" && request.method === "GET") {
       if (!env.DB) return withCors(json({ error: "اتصال پایگاه سؤال تنظیم نشده است." }, 503), request);
