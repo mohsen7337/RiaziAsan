@@ -54,6 +54,43 @@ export default {
     if (url.pathname === "/api/health") {
       return withCors(json({ ok: true, service: "riazi-asan-ai", freeOnly: true, dailyQuota: "Cloudflare Workers AI free allocation; subject to provider limits" }), request);
     }
+    if (url.pathname === "/api/questions" && request.method === "GET") {
+      if (!env.DB) return withCors(json({ error: "اتصال پایگاه سؤال تنظیم نشده است." }, 503), request);
+      const gradeRaw = url.searchParams.get("grade");
+      const chapterRaw = url.searchParams.get("chapter");
+      const track = url.searchParams.get("track") || "general";
+      const validTracks = new Set(["general", "math_physics", "experimental_sciences", "humanities"]);
+      if (gradeRaw && (!/^\\d+$/.test(gradeRaw) || Number(gradeRaw) < 7 || Number(gradeRaw) > 12)) {
+        return withCors(json({ error: "پایه تحصیلی معتبر نیست." }, 400), request);
+      }
+      if (!validTracks.has(track)) return withCors(json({ error: "رشته تحصیلی معتبر نیست." }, 400), request);
+      if (chapterRaw && (!/^\\d+$/.test(chapterRaw) || Number(chapterRaw) < 1 || Number(chapterRaw) > 30)) {
+        return withCors(json({ error: "شماره فصل معتبر نیست." }, 400), request);
+      }
+      const limitRaw = url.searchParams.get("limit") || "50";
+      const limit = /^\\d+$/.test(limitRaw) ? Math.min(100, Math.max(1, Number(limitRaw))) : 50;
+      const topics = url.searchParams.getAll("topic").flatMap(value => value.split(",")).map(value => value.trim()).filter(Boolean).slice(0, 20);
+      const where = ["status = 'published'"];
+      const values = [];
+      if (gradeRaw) { where.push("grade = ?"); values.push(Number(gradeRaw)); }
+      if (gradeRaw && Number(gradeRaw) >= 10) { where.push("track = ?"); values.push(track); }
+      if (gradeRaw && Number(gradeRaw) <= 9) { where.push("track = 'general'"); }
+      if (chapterRaw) { where.push("chapter_number = ?"); values.push(Number(chapterRaw)); }
+      if (topics.length) { where.push("topic IN (" + topics.map(() => "?").join(",") + ")"); values.push(...topics); }
+      try {
+        const result = await env.DB.prepare(
+          "SELECT id, grade, track, chapter_number, chapter_title, topic, difficulty, question_type, prompt, options_json, correct_answer, solution, rubric_json, points FROM question_bank WHERE " + where.join(" AND ") + " ORDER BY RANDOM() LIMIT ?"
+        ).bind(...values, limit).all();
+        const questions = (result.results || []).map(row => ({
+          ...row,
+          options: row.options_json ? safeJson(row.options_json, []) : [],
+          rubric: row.rubric_json ? safeJson(row.rubric_json, null) : null
+        }));
+        return withCors(json({ ok: true, count: questions.length, questions }), request);
+      } catch (error) {
+        return withCors(json({ error: "دریافت سؤال‌ها از پایگاه داده ممکن نشد." }, 500), request);
+      }
+    }
     if (url.pathname === "/api/ai" && request.method === "POST") {
       if (!allowedRequest(request)) return withCors(json({ error: "درخواست‌های زیادی فرستاده‌ای. یک دقیقه صبر کن و دوباره امتحان کن." }, 429), request);
       let body;
@@ -109,10 +146,17 @@ export default {
   }
 };
 
+function safeJson(value, fallback) {
+  try { return JSON.parse(value); } catch { return fallback; }
+}
+
 function corsHeaders(request) {
-  const origin = request.headers.get("Origin") || "*";
+  const requestOrigin = new URL(request.url).origin;
+  const origin = request.headers.get("Origin") || requestOrigin;
+  const localDev = /^https?:\\/\\/(localhost|127\\.0\\.0\\.1)(:\\d+)?$/.test(origin);
+  const allowedOrigin = origin === requestOrigin || localDev ? origin : requestOrigin;
   return {
-    "access-control-allow-origin": origin,
+    "access-control-allow-origin": allowedOrigin,
     "access-control-allow-methods": "GET, POST, OPTIONS",
     "access-control-allow-headers": "Content-Type",
     "vary": "Origin"
