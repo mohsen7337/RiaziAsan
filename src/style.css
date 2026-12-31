@@ -81,3 +81,13 @@ footer{position:relative;justify-content:space-between}
 footer>.designer-credit{position:absolute;left:50%;transform:translateX(-50%);margin:0;text-align:center;white-space:nowrap;font-size:12px;color:#ffd18a;font-weight:700}
 footer>.designer-credit strong{color:#ff79b5;font-size:14px;text-shadow:0 0 16px #ff79b566}
 @media(max-width:620px){footer>.designer-credit{position:static;transform:none;order:2;width:100%;text-align:center;font-size:12px}footer>.designer-credit strong{font-size:14px}footer>small{order:3;width:100%;text-align:center}}
+
+
+/* Live AI tutor connection indicator */
+.ai-connection{display:inline-flex;align-items:center;gap:7px;padding:7px 11px;border-radius:999px;font-size:10px;font-weight:800;white-space:nowrap}
+.ai-connection:before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor;box-shadow:0 0 10px currentColor}
+.ai-connection.checking{color:#f6d477;background:#f6d47718}
+.ai-connection.connected{color:#65e6b8;background:#32c99520}
+.ai-connection.disconnected{color:#ff9b9b;background:#ff6b6b20}
+.chat-note{line-height:2.1;text-align:center;color:#c4d2ef}
+.chat-note strong{color:#ff9dcc}
