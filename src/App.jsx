@@ -35,8 +35,8 @@ function App(){
  const startQuiz=()=>{
   const pool=quizTopics.flatMap(topic=>questionBanks[topic]||[]);
   if(!pool.length){notify('هنوز بانک سؤال این درس آماده نشده است. فعلاً «عددهای صحیح» را هم انتخاب کن.');return}
-  const shuffled=[...pool].sort(()=>Math.random()-.5).slice(0,10).map(q=>({...q,type:quizMode==='mixed'?(Math.random()<.5?'written':'choice'):quizMode}));
-  setQuizQuestions(shuffled);setQIndex(0);setAnswers({});setFinished(false);setPage('آزمون')
+  const shuffled=[...pool];for(let i=shuffled.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[shuffled[i],shuffled[j]]=[shuffled[j],shuffled[i]]}const selected=shuffled.slice(0,10).map(q=>({...q,type:quizMode==='mixed'?(Math.random()<.5?'written':'choice'):quizMode}));
+  setQuizQuestions(selected);setQIndex(0);setAnswers({});setFinished(false);setPage('آزمون')
  }
  const resetQuiz=()=>{setQuizQuestions([]);setAnswers({});setFinished(false);setQIndex(0)}
  const sendChat=async()=>{
