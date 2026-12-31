@@ -77,7 +77,8 @@ function App(){
  const sendChat=async()=>{
   const q=chatInput.trim();if(!q&&!chatImage)return;
   const userMessage={role:'user',text:q||'لطفاً این تصویر ریاضی را بررسی کن.',imageData:chatImage};
-  const history=[...topicHistory,...chat.filter(m=>m.role==='user'||m.role==='bot').slice(-12).map(m=>({role:m.role==='bot'?'assistant':'user',content:m.text||''}))].slice(-12);
+  // Only the active topic's in-memory history is sent; old chat bubbles are not replayed.
+  const history=topicHistory.slice(-10);
   setChat(c=>[...c,userMessage]);setChatInput('');setChatImage('');setChatImageName('');setAiLoading(true);
   try{
    const result=await askMathTeacher({message:q,imageData:chatImage,grade:grade?.title,track,chapter:chapter?.name,mode:'tutor',history});
