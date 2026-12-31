@@ -56,3 +56,22 @@
 .game-results{text-align:center}.game-result-icon{font-size:45px}.game-results>strong{display:block;color:#ffe18b;font-size:22px;margin:12px}.game-results>p{color:#b7c7e6;font-size:11px}.game-answer-review{text-align:right;padding:13px;margin:10px 0;border-radius:12px;background:#ffffff0b;border:1px solid #ffffff16}.game-answer-review b,.game-answer-review span,.game-answer-review small{display:block}.game-answer-review b{font-size:11px;color:#fff}.game-answer-review span{font-size:10px;margin:7px 0}.game-answer-review small{font-size:10px;color:#aebfe1;line-height:1.8}.game-answer-review .correct{color:#6ee7b7}.game-answer-review .wrong{color:#fda4af}.game-result-actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:18px}
 .about-placeholder{margin-top:20px;padding:35px;border-radius:20px;background:linear-gradient(130deg,#4c3b9b55,#0c9d9a33);border:1px solid #ffffff24;text-align:center}.about-placeholder span{font-size:44px}.about-placeholder b{display:block;color:#fff;margin:12px}.about-placeholder p{color:#b9c9e8;font-size:11px}
 @media(max-width:620px){.about-floating-btn{left:12px;bottom:83px;padding:10px 13px;font-size:10px}.game-grade-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.game-list-grid{grid-template-columns:1fr}.game-play-card{padding:15px}.game-question{font-size:17px}.match-board{gap:8px}.match-column button{padding:9px 6px;font-size:10px}.game-answer-review{padding:10px}}
+
+/* Visual refresh: brighter coral controls, richer cards and an always-visible floating shortcut */
+.app-shell{overflow:visible}
+.primary-btn{background:linear-gradient(115deg,#ff784f,#f04486)!important;border:1px solid #ffc0a6!important;box-shadow:0 10px 28px #f0448655!important;color:#fff!important}
+.primary-btn:hover:not(:disabled){filter:brightness(1.12);transform:translateY(-2px);box-shadow:0 14px 32px #f0448670!important}
+.ghost-btn{background:linear-gradient(120deg,#7254d9,#278fbf)!important;border:1px solid #b8a6ff!important;color:#fff!important}
+button:not(:disabled){transition:transform .18s ease,filter .18s ease,box-shadow .18s ease}
+.nav-link.active{background:linear-gradient(120deg,#ff784f44,#f0448644);color:#fff;box-shadow:inset 0 0 0 1px #ff9d9d66}
+.grade-card,.feature-card,.chapter-card,.game-grade-card,.game-choice-card{background:linear-gradient(145deg,#273d78,#33265f 62%,#174d62);border-color:#8fa8ff44;box-shadow:0 12px 30px #050b2460}
+.grade-card:hover,.feature-card:hover,.chapter-card:hover,.game-grade-card:hover,.game-choice-card:hover{border-color:#ffb38f;box-shadow:0 16px 34px #f0448630}
+.feature-icon.violet{background:#ff86512c;color:#ffb08c}
+.feature-icon.cyan{background:#2dd4bf2c;color:#72f3df}
+.feature-icon.yellow{background:#facc152c;color:#ffe17b}
+.feature-icon.pink{background:#f472b62c;color:#ff9dcc}
+.search-box,.quiz-card,.game-card,.chat-card,.lesson-card{border-color:#9bafff35;box-shadow:0 18px 45px #03091f55}
+.about-floating-btn{position:fixed!important;left:22px!important;bottom:22px!important;z-index:9999!important;min-height:52px;padding:13px 19px!important;background:linear-gradient(120deg,#ff784f,#ed3f87)!important;border:2px solid #ffd1bd!important;box-shadow:0 12px 35px #f0448680!important;animation:float-pulse 3s ease-in-out infinite}
+.about-floating-btn:hover{transform:translateY(-4px) scale(1.03)}
+@keyframes float-pulse{0%,100%{box-shadow:0 10px 28px #f0448650}50%{box-shadow:0 13px 38px #f0448690}}
+@media(max-width:620px){.about-floating-btn{left:12px!important;bottom:16px!important;padding:11px 15px!important;min-height:46px}.app-shell{padding-left:14px;padding-right:14px}footer{padding-bottom:85px}}
