@@ -99,6 +99,43 @@ export default {
       const connected = Boolean(env.AI && typeof env.AI.run === "function");
       return withCors(json({ ok: true, service: "riazi-asan-ai", connected, check: "binding-only" }), request);
     }
+    if (url.pathname === "/api/questions/summary" && request.method === "GET") {
+      if (!env.DB) return withCors(json({ error: "اتصال پایگاه سؤال تنظیم نشده است." }, 503), request);
+      try {
+        const counts = await env.DB.prepare(`
+          SELECT COUNT(*) AS total,
+            SUM(CASE WHEN status='draft' THEN 1 ELSE 0 END) AS drafts,
+            SUM(CASE WHEN status='reviewed' THEN 1 ELSE 0 END) AS reviewed,
+            SUM(CASE WHEN status='published' THEN 1 ELSE 0 END) AS published,
+            SUM(CASE WHEN status='retired' THEN 1 ELSE 0 END) AS retired
+          FROM question_bank
+        `).first();
+        const quality = await env.DB.prepare(`
+          SELECT
+            SUM(CASE WHEN question_type='multiple_choice' AND (
+              options_json IS NULL OR json_valid(options_json)=0 OR
+              CASE WHEN json_valid(options_json)=1 THEN json_type(options_json)!='array' OR json_array_length(options_json)<2 ELSE 1 END
+            ) THEN 1 ELSE 0 END) AS invalid_choice_options,
+            SUM(CASE WHEN question_type='multiple_choice' AND
+              NOT EXISTS (
+                SELECT 1 FROM json_each(
+                  CASE WHEN json_valid(options_json)=1 AND json_type(options_json)='array' THEN options_json ELSE '[]' END
+                ) item WHERE CAST(item.value AS TEXT)=correct_answer
+              ) THEN 1 ELSE 0 END) AS choice_answer_missing_from_options,
+            SUM(CASE WHEN trim(prompt)='' OR trim(solution)='' THEN 1 ELSE 0 END) AS blank_prompt_or_solution,
+            SUM(CASE WHEN question_type IN ('constructed_response','integrated') AND
+              (rubric_json IS NULL OR json_valid(rubric_json)=0) THEN 1 ELSE 0 END) AS missing_or_invalid_rubric
+          FROM question_bank
+        `).first();
+        const byGrade = await env.DB.prepare(`
+          SELECT grade, track, status, COUNT(*) AS total
+          FROM question_bank GROUP BY grade, track, status ORDER BY grade, track, status
+        `).all();
+        return withCors(json({ ok: true, counts, quality, byGrade: byGrade.results || [], note: "این گزارش فقط کنترل ساختاری است و جایگزین بازبینی علمی پاسخ‌ها نیست." }), request);
+      } catch (error) {
+        return withCors(json({ error: "گزارش بانک سؤال از پایگاه داده دریافت نشد." }, 500), request);
+      }
+    }
     if (url.pathname === "/api/questions" && request.method === "GET") {
       if (!env.DB) return withCors(json({ error: "اتصال پایگاه سؤال تنظیم نشده است." }, 503), request);
       const gradeRaw = url.searchParams.get("grade");
