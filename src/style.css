@@ -30,3 +30,5 @@
 .image-pending span{font-size:10px;color:#b8c4e0;flex:1;overflow:hidden;text-overflow:ellipsis}
 .image-pending button{border:0;background:transparent;color:#ffaaaa;font-size:10px}
 @media(max-width:620px){.topic-checks{grid-template-columns:1fr}.quiz-count-note{align-items:flex-start;flex-direction:column;gap:3px}.chat-compose{gap:6px;padding:9px}.chat-compose .camera-btn{width:39px}}
+
+.quiz-select{width:100%;padding:12px 14px;border:1px solid #ffffff22;border-radius:11px;background:#172448;color:#f4f6ff;outline:none;font:inherit;font-size:12px}.quiz-select option{background:#172448;color:#f4f6ff}
