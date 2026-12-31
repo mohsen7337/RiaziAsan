@@ -1,0 +1,27 @@
+name: Audit Riazi Asan Question Bank
+on:
+  push:
+    branches: [main]
+    paths:
+      - "database/**"
+      - "worker/**"
+      - ".github/workflows/question-bank-audit.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Inspect remote D1 question-bank status
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          npx --yes wrangler@4 d1 execute riaziasan-db --remote --command "SELECT 'STATUS' AS section, status AS item, COUNT(*) AS total FROM question_bank GROUP BY status ORDER BY status;"
+          npx --yes wrangler@4 d1 execute riaziasan-db --remote --command "SELECT 'GRADE_CHAPTER' AS section, printf('grade=%d track=%s chapter=%d status=%s',grade,track,chapter_number,status) AS item, COUNT(*) AS total FROM question_bank GROUP BY grade,track,chapter_number,status ORDER BY grade,track,chapter_number,status;"
+          npx --yes wrangler@4 d1 execute riaziasan-db --remote --command "SELECT 'QUALITY' AS section, 'multiple_choice_missing_or_invalid_options' AS item, COUNT(*) AS total FROM question_bank WHERE question_type='multiple_choice' AND (options_json IS NULL OR json_valid(options_json)=0 OR json_type(options_json)!='array' OR json_array_length(options_json)<2) UNION ALL SELECT 'QUALITY','multiple_choice_answer_not_in_options',COUNT(*) FROM question_bank q WHERE q.question_type='multiple_choice' AND json_valid(q.options_json)=1 AND json_type(q.options_json)='array' AND NOT EXISTS (SELECT 1 FROM json_each(q.options_json) j WHERE CAST(j.value AS TEXT)=q.correct_answer) UNION ALL SELECT 'QUALITY','blank_prompt_or_solution',COUNT(*) FROM question_bank WHERE trim(prompt)='' OR trim(solution)='' UNION ALL SELECT 'QUALITY','constructed_without_rubric',COUNT(*) FROM question_bank WHERE question_type IN ('constructed_response','integrated') AND (rubric_json IS NULL OR json_valid(rubric_json)=0) UNION ALL SELECT 'QUALITY','duplicate_prompts',COUNT(*) FROM (SELECT prompt FROM question_bank GROUP BY prompt HAVING COUNT(*)>1);"
