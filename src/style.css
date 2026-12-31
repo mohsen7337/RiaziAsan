@@ -91,3 +91,5 @@ footer>.designer-credit strong{color:#ff79b5;font-size:14px;text-shadow:0 0 16px
 .ai-connection.disconnected{color:#ff9b9b;background:#ff6b6b20}
 .chat-note{line-height:2.1;text-align:center;color:#c4d2ef}
 .chat-note strong{color:#ff9dcc}
+
+.chat-topic-actions{display:flex;justify-content:flex-start;padding:0 16px 12px}.chat-topic-actions .ghost-btn{border:1px solid rgba(124,92,255,.35);color:#6750c8;background:rgba(124,92,255,.08);border-radius:12px;padding:9px 14px;font-weight:700}.chat-topic-actions .ghost-btn:disabled{opacity:.5;cursor:not-allowed}
