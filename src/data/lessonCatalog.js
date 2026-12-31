@@ -327,7 +327,7 @@ export function getLesson(grade, chapterName) {
     'هندسه و استدلال': geometry, 'استدلال و اثبات': proof, 'شمارنده': primes, 'عددهای اول': primes,
     'سطح و حجم': measurement, 'حجم و مساحت': measurement, 'توان و جذر': powers, 'توان و ریشه': powers, 'توان‌های گویا': powers,
     'بردار و مختصات': vectors2, 'بردار': vectors2, 'مختصات': analytic, 'آمار': stats, 'احتمال': probability,
-    'مجموعه، الگو و دنباله': combinedSetsPatterns, 'مجموعه': sets, 'چندضلعی': polygons, 'مثلث': triangle, 'دایره': circle,
+    'مجموعه، الگو و دنباله': combinedSetsPatterns, 'مجموعه': sets, 'قضیه تالس': proof, 'تبدیل‌های هندسی': geometry, 'روابط طولی در مثلث': triangle, 'مقاطع مخروطی': analytic, 'چندضلعی': polygons, 'مثلث': triangle, 'دایره': circle,
     'خط و معادله': linear, 'معادله‌های خطی': linear, 'عبارت‌های گویا': rationalExpr,
     'الگوهای خطی': linearPatterns, 'دنباله': sequences, 'الگو': sequences, 'مثلثات': trig,
     'تابع': func, 'شمارش': counting, 'هندسه تحلیلی': analytic, 'توابع نمایی': exponential,
