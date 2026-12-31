@@ -120,3 +120,5 @@ footer>.designer-credit strong{color:#ff79b5;font-size:14px;text-shadow:0 0 16px
 .lesson-card>h3{margin-top:26px}
 .lesson-card>p,.lesson-card li{line-height:2.05}
 @media(max-width:600px){.lesson-concepts{grid-template-columns:1fr}.lesson-exercise{padding:12px}.lesson-exercise .practice-options button{flex:1 1 42%}}
+
+.lesson-audio-player{display:grid;gap:7px;margin:-5px 0 16px;padding:12px 14px;border:1px solid #7de7dc55;border-radius:13px;background:#102b35}.lesson-audio-player audio{display:block;width:100%;max-width:100%;height:42px}.lesson-audio-player small{color:#a9fff2;font-size:.78rem}
