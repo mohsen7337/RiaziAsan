@@ -1,0 +1,125 @@
+const PRIMARY_MODEL = "@cf/qwen/qwen3-30b-a3b-fp8";
+const FALLBACK_MODEL = "@cf/google/gemma-4-26b-a4b-it";
+const VISION_MODEL = "@cf/moondream/moondream3.1-9B-A2B";
+const hits = new Map();
+
+function json(data, status = 200) {
+  return new Response(JSON.stringify(data), {
+    status,
+    headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" }
+  });
+}
+
+function allowedRequest(request) {
+  const ip = request.headers.get("CF-Connecting-IP") || "unknown";
+  const now = Date.now();
+  const record = hits.get(ip) || { start: now, count: 0 };
+  if (now - record.start > 60_000) {
+    record.start = now;
+    record.count = 0;
+  }
+  record.count += 1;
+  hits.set(ip, record);
+  for (const [key, value] of hits) if (now - value.start > 120_000) hits.delete(key);
+  return record.count <= 8;
+}
+
+function extractText(result) {
+  if (typeof result === "string") return result;
+  return result?.response || result?.answer || result?.description || result?.text || JSON.stringify(result);
+}
+
+async function answerWithModel(env, messages) {
+  let primaryError;
+  try {
+    const result = await env.AI.run(PRIMARY_MODEL, { messages, max_tokens: 900, temperature: 0.25 });
+    return { answer: extractText(result), model: PRIMARY_MODEL, fallback: false };
+  } catch (error) {
+    primaryError = error;
+  }
+  try {
+    const result = await env.AI.run(FALLBACK_MODEL, { messages, max_tokens: 750, temperature: 0.25 });
+    return { answer: extractText(result), model: FALLBACK_MODEL, fallback: true };
+  } catch (fallbackError) {
+    throw new Error("مدل اصلی و پشتیبان در دسترس نیستند. ممکن است سهمیهٔ رایگان روزانه تمام شده باشد. " + String(fallbackError?.message || primaryError?.message || ""));
+  }
+}
+
+export default {
+  async fetch(request, env) {
+    const url = new URL(request.url);
+    if (request.method === "OPTIONS") {
+      return new Response(null, { headers: corsHeaders(request) });
+    }
+    if (url.pathname === "/api/health") {
+      return withCors(json({ ok: true, service: "riazi-asan-ai", freeOnly: true, dailyQuota: "Cloudflare Workers AI free allocation; subject to provider limits" }), request);
+    }
+    if (url.pathname === "/api/ai" && request.method === "POST") {
+      if (!allowedRequest(request)) return withCors(json({ error: "درخواست‌های زیادی فرستاده‌ای. یک دقیقه صبر کن و دوباره امتحان کن." }, 429), request);
+      let body;
+      try { body = await request.json(); } catch { return withCors(json({ error: "اطلاعات ارسالی معتبر نیست." }, 400), request); }
+      const message = String(body.message || "").trim().slice(0, 5000);
+      const imageData = typeof body.imageData === "string" ? body.imageData : "";
+      if (!message && !imageData) return withCors(json({ error: "متن سؤال یا تصویر را ارسال کن." }, 400), request);
+      if (imageData && (!imageData.startsWith("data:image/") || imageData.length > 5_500_000)) {
+        return withCors(json({ error: "تصویر معتبر نیست یا حجم آن زیاد است. تصویر کوچک‌تری انتخاب کن." }, 413), request);
+      }
+      let imageText = "";
+      if (imageData) {
+        try {
+          const vision = await env.AI.run(VISION_MODEL, {
+            task: "query",
+            image: imageData,
+            question: "این تصویر مربوط به یک مسئله یا پاسخ ریاضی دانش‌آموز ایرانی است. متن فارسی، اعداد، نمادها و فرمول‌ها را تا حد ممکن دقیق استخراج کن. اگر دست‌خط ناخواناست، بخش نامطمئن را مشخص کن و چیزی را حدس نزن. سپس صورت مسئله یا پاسخ نوشته‌شده را به فارسی بازنویسی کن.",
+            reasoning: false,
+            max_tokens: 1200
+          });
+          imageText = extractText(vision);
+        } catch {
+          return withCors(json({ error: "خواندن تصویر فعلاً ممکن نشد. لطفاً عکس واضح‌تر و مستقیم از برگه بگیر یا سؤال را تایپ کن." }, 503), request);
+        }
+      }
+      const system = [
+        "تو معلم ریاضیِ فارسی‌زبان برای دانش‌آموزان مدارس ایران هستی.",
+        "همیشه فارسی روان و راست‌به‌چپ پاسخ بده. پایه، رشته و فصل اعلام‌شده را رعایت کن.",
+        "راه‌حل را مرحله‌به‌مرحله و متناسب با سطح دانش‌آموز توضیح بده؛ فرمول و واحدها را روشن بنویس.",
+        "اگر دادهٔ سؤال یا دست‌خط واضح نیست، سؤال روشن‌کننده بپرس و حدس نزن.",
+        "محاسبه‌ای را که مطمئن نیستی قطعی اعلام نکن. در پایان پاسخ نهایی را جداگانه مشخص کن.",
+        "از اطلاعات خارج از سؤال یا ادعای انطباق قطعی با کتاب درسی بدون منبع خودداری کن."
+      ].join(" ");
+      const context = [
+        body.grade ? "پایه: " + String(body.grade).slice(0, 40) : "",
+        body.track ? "رشته: " + String(body.track).slice(0, 60) : "",
+        body.chapter ? "فصل: " + String(body.chapter).slice(0, 100) : "",
+        body.mode ? "نوع درخواست: " + String(body.mode).slice(0, 40) : ""
+      ].filter(Boolean).join("\n");
+      const userText = (context ? context + "\n" : "") + (message || "لطفاً پاسخ دانش‌آموز را از روی تصویر بررسی کن.") + (imageText ? "\n\nمتن و برداشت استخراج‌شده از تصویر:\n" + imageText : "");
+      try {
+        const result = await answerWithModel(env, [
+          { role: "system", content: system },
+          { role: "user", content: userText }
+        ]);
+        return withCors(json({ ok: true, answer: result.answer, model: result.model, fallback: result.fallback, imageProcessed: Boolean(imageData) }), request);
+      } catch (error) {
+        return withCors(json({ error: error.message || "سرویس هوش مصنوعی موقتاً در دسترس نیست." }, 503), request);
+      }
+    }
+    if (url.pathname.startsWith("/api/")) return withCors(json({ error: "مسیر API پیدا نشد." }, 404), request);
+    return env.ASSETS.fetch(request);
+  }
+};
+
+function corsHeaders(request) {
+  const origin = request.headers.get("Origin") || "*";
+  return {
+    "access-control-allow-origin": origin,
+    "access-control-allow-methods": "GET, POST, OPTIONS",
+    "access-control-allow-headers": "Content-Type",
+    "vary": "Origin"
+  };
+}
+function withCors(response, request) {
+  const headers = new Headers(response.headers);
+  for (const [key, value] of Object.entries(corsHeaders(request))) headers.set(key, value);
+  return new Response(response.body, { status: response.status, headers });
+}

@@ -1,0 +1,10 @@
+export async function askMathTeacher({ message, imageData, grade, track, chapter, mode = "tutor" }) {
+  const response = await fetch("/api/ai", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ message, imageData, grade, track, chapter, mode })
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok || !data.ok) throw new Error(data.error || "ارتباط با معلم هوشمند برقرار نشد.");
+  return data;
+}
