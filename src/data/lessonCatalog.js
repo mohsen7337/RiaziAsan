@@ -25,7 +25,7 @@ const curricula = {
 };
 export function getCurriculum(grade, track='') {
   if (grade <= 9) return middleSchool[grade] || [];
-  const key = track === 'ریاضی و فیزیک' ? 'math_physics' : track === 'علوم انسانی' ? 'humanities' : 'experimental_sciences';
+  const key = track === 'ریاضی و فیزیک' || track === 'math_physics' ? 'math_physics' : track === 'علوم انسانی' || track === 'humanities' ? 'humanities' : 'experimental_sciences';
   return curricula[String(grade)]?.[key] || [];
 }
 
