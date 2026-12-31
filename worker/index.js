@@ -49,6 +49,18 @@ function extractText(result) {
   return "";
 }
 
+function cleanTutorAnswer(value) {
+  return String(value ?? "")
+    .replace(/```[a-z]*\n?/gi, "").replace(/```/g, "")
+    .replace(/^\s{0,3}#{1,6}\s*/gm, "")
+    .replace(/\*\*(.*?)\*\*/gs, "$1").replace(/__(.*?)__/gs, "$1")
+    .replace(/~~(.*?)~~/gs, "$1")
+    .replace(/^\s*[-*+]\s+/gm, "• ")
+    .replace(/\\([*_{}\[\]()#+.!|>])/g, "$1")
+    .replace(/[✦✧]/g, "")
+    .replace(/\n{3,}/g, "\n\n").trim();
+}
+
 function answerQuality(answer) {
   const value = String(answer || "").trim();
   if (value.length < 25) return -100;
@@ -73,7 +85,7 @@ async function answerWithModels(env, messages) {
   if (!candidates.length) throw new Error("پاسخ‌گویی هوشمند فعلاً ممکن نیست. ممکن است سرویس یا سهمیهٔ مدل‌ها در دسترس نباشد؛ کمی بعد دوباره تلاش کن.");
   candidates.sort((a, b) => answerQuality(b.answer) - answerQuality(a.answer));
   const best = candidates[0];
-  return { answer: best.answer, model: best.model, fallback: best.model === FALLBACK_MODEL, modelsResponded: candidates.length };
+  return { answer: cleanTutorAnswer(best.answer), model: best.model, fallback: best.model === FALLBACK_MODEL, modelsResponded: candidates.length };
 }
 
 export default {
