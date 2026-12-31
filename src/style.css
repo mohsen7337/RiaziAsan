@@ -75,3 +75,9 @@ button:not(:disabled){transition:transform .18s ease,filter .18s ease,box-shadow
 .about-floating-btn:hover{transform:translateY(-4px) scale(1.03)}
 @keyframes float-pulse{0%,100%{box-shadow:0 10px 28px #f0448650}50%{box-shadow:0 13px 38px #f0448690}}
 @media(max-width:620px){.about-floating-btn{left:12px!important;bottom:16px!important;padding:11px 15px!important;min-height:46px}.app-shell{padding-left:14px;padding-right:14px}footer{padding-bottom:85px}}
+
+/* Centered, highlighted designer credit in the footer */
+footer{position:relative;justify-content:space-between}
+footer>.designer-credit{position:absolute;left:50%;transform:translateX(-50%);margin:0;text-align:center;white-space:nowrap;font-size:12px;color:#ffd18a;font-weight:700}
+footer>.designer-credit strong{color:#ff79b5;font-size:14px;text-shadow:0 0 16px #ff79b566}
+@media(max-width:620px){footer>.designer-credit{position:static;transform:none;order:2;width:100%;text-align:center;font-size:12px}footer>.designer-credit strong{font-size:14px}footer>small{order:3;width:100%;text-align:center}}
