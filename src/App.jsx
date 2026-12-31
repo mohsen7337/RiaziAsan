@@ -76,7 +76,7 @@ const buildGradeGames=(grade)=>{
 function App(){
  const [page,setPage]=useState('خانه'),[grade,setGrade]=useState(null),[track,setTrack]=useState(''),[chapter,setChapter]=useState(null),[query,setQuery]=useState(''),[mobile,setMobile]=useState(false),[toast,setToast]=useState('')
  const [done,setDone]=useState(()=>{try{return JSON.parse(localStorage.getItem('riazi-done')||'[]')}catch{return []}})
- const [qIndex,setQIndex]=useState(0),[answers,setAnswers]=useState({}),[finished,setFinished]=useState(false),[quizQuestions,setQuizQuestions]=useState([]),[quizGrade,setQuizGrade]=useState('7'),[quizChapter,setQuizChapter]=useState('1'),[quizTrack,setQuizTrack]=useState('general'),[quizMode,setQuizMode]=useState('choice'),[quizLoading,setQuizLoading]=useState(false)
+ const [qIndex,setQIndex]=useState(0),[answers,setAnswers]=useState({}),[finished,setFinished]=useState(false),[quizQuestions,setQuizQuestions]=useState([]),[quizGrade,setQuizGrade]=useState('7'),[quizChapter,setQuizChapter]=useState('1'),[quizTrack,setQuizTrack]=useState('general'),[quizMode,setQuizMode]=useState('choice'),[quizLoading,setQuizLoading]=useState(false),[quizIsSample,setQuizIsSample]=useState(false)
  const [gameGrade,setGameGrade]=useState(''),[gameChapter,setGameChapter]=useState(null),[availableGames,setAvailableGames]=useState([]),[activeGame,setActiveGame]=useState(null),[gameStep,setGameStep]=useState(0),[gameResponses,setGameResponses]=useState({}),[gameFinished,setGameFinished]=useState(false),[matchPick,setMatchPick]=useState(null)
  const [chat,setChat]=useState([{role:'bot',text:'سلام قهرمان ریاضی! 🌟 سؤال درسی‌ات را بنویس یا از برگه‌ات عکس بگیر تا با هم بررسی کنیم.'}]),[chatInput,setChatInput]=useState(''),[chatImage,setChatImage]=useState(''),[chatImageName,setChatImageName]=useState(''),[aiLoading,setAiLoading]=useState(false),[aiConnection,setAiConnection]=useState('checking'),[topicHistory,setTopicHistory]=useState([])
  const chatFileRef=useRef(null),healthCheckedRef=useRef(false)
@@ -100,7 +100,14 @@ function App(){
     const isChoice=row.question_type==='multiple_choice';
     return {id:row.id,q:row.prompt,a:options,correct:options.indexOf(row.correct_answer),answer:row.correct_answer,why:row.solution,type:isChoice?'choice':'written'};
    }).filter(q=>q.type!=='choice'||(q.a.length>=2&&q.correct>=0));
-   if(!pool.length){notify('فعلاً سؤال منتشرشده‌ای برای این انتخاب وجود ندارد. سؤال‌های draft پس از بازبینی و انتشار در آزمون نمایش داده می‌شوند.');return}
+   if(!pool.length){
+    const selectedGrade=grades.find(g=>g.n===Number(quizGrade));
+    const selectedChapter=selectedGrade?.chapters[Number(quizChapter)-1]||'ریاضی';
+    const sample=lessonFor(Number(quizGrade),selectedChapter);
+    pool.push({id:`sample-${quizGrade}-${quizChapter}`,q:sample.exercise,a:sample.options,correct:sample.answer,answer:sample.options[sample.answer],why:sample.explanation,type:'choice'});
+    setQuizIsSample(true);
+    notify('بانک سؤال این فصل هنوز سؤال منتشرشده ندارد؛ یک تمرین نمونهٔ آموزشی نمایش داده می‌شود.');
+   } else setQuizIsSample(false);
    const shuffled=[...pool];
    for(let i=shuffled.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[shuffled[i],shuffled[j]]=[shuffled[j],shuffled[i]]}
    const selected=shuffled.slice(0,10);
@@ -108,7 +115,7 @@ function App(){
   }catch(error){notify(error.message||'ارتباط با بانک سؤال برقرار نشد.')}
   finally{setQuizLoading(false)}
  }
- const resetQuiz=()=>{setQuizQuestions([]);setAnswers({});setFinished(false);setQIndex(0)}
+ const resetQuiz=()=>{setQuizQuestions([]);setAnswers({});setFinished(false);setQIndex(0);setQuizIsSample(false)}
  const sendChat=async()=>{
   const q=chatInput.trim();if(!q&&!chatImage)return;
   const userMessage={role:'user',text:q||'لطفاً این تصویر ریاضی را بررسی کن.',imageData:chatImage};
@@ -168,17 +175,17 @@ return <div className="app-shell" dir="rtl">
 {page==='درباره من'&&<section className="content-section page-section about-page"><SectionTitle eyebrow="درباره من" title="به‌زودی با من بیشتر آشنا می‌شوی" desc="این صفحه برای معرفی طراح آماده شده است. متن و جزئیات آن را بعداً با هم تکمیل می‌کنیم."/><div className="about-placeholder"><span>💜</span><b>صفحه درباره من</b><p>منتظر متن معرفی هستیم.</p></div></section>}
     {page==='آزمون'&&<section className="content-section page-section"><SectionTitle eyebrow="خودت را بسنج" title="آزمون هوشمند ریاضی" desc="درس‌ها و نوع پاسخ را انتخاب کن؛ در هر آزمون ۱۰ سؤال تصادفی دریافت می‌کنی."/><div className="quiz-card">
     {!quizQuestions.length?<div className="quiz-setup">
-     <h3>تنظیم آزمون</h3><p>سؤال‌ها از پایگاه داده دریافت می‌شوند. فقط سؤال‌هایی که بازبینی و منتشر شده‌اند در آزمون قرار می‌گیرند.</p>
+     <h3>تنظیم آزمون</h3><p>سؤال‌های بازبینی و منتشرشده از بانک دریافت می‌شوند. اگر هنوز سؤالی منتشر نشده باشد، یک تمرین نمونهٔ آموزشی از همان مبحث نمایش داده می‌شود.</p>
      <b>پایه تحصیلی</b><select className="quiz-select" value={quizGrade} onChange={e=>{setQuizGrade(e.target.value);setQuizChapter('1');setQuizTrack('general')}}>{grades.map(g=><option key={g.n} value={String(g.n)}>پایه {g.title}</option>)}</select>
      <b>فصل</b><select className="quiz-select" value={quizChapter} onChange={e=>setQuizChapter(e.target.value)}>{(grades.find(g=>g.n===Number(quizGrade))?.chapters||[]).map((name,index)=><option key={index} value={String(index+1)}>فصل {index+1} ـ {name}</option>)}</select>
      {Number(quizGrade)>=10&&<><b>رشته تحصیلی</b><div className="quiz-mode-picker">{[['math_physics','ریاضی و فیزیک'],['experimental_sciences','علوم تجربی'],['humanities','علوم انسانی']].map(([value,label])=><button type="button" key={value} className={quizTrack===value?'chosen':''} onClick={()=>setQuizTrack(value)}>{label}</button>)}</div></>}
      <b>نوع پاسخ‌گویی</b><div className="quiz-mode-picker">{[['choice','چهارگزینه‌ای'],['written','تشریحی'],['mixed','ترکیبی']].map(([v,label])=><button key={v} className={quizMode===v?'chosen':''} onClick={()=>setQuizMode(v)}>{label}</button>)}</div>
      <div className="quiz-count-note"><strong>۱۰ سؤال</strong><span>انتخاب تصادفی از بانک مبحث‌های آماده</span></div>
      <button className="primary-btn" onClick={startQuiz} disabled={quizLoading}>{quizLoading?'در حال دریافت سؤال‌ها…':'شروع آزمون'} <ChevronLeft size={17}/></button>
-    </div>:!finished?<><div className="quiz-progress"><span>پرسش {(qIndex+1).toLocaleString('fa-IR')} از {quizQuestions.length.toLocaleString('fa-IR')}</span><div><i style={{width:((qIndex+1)/quizQuestions.length*100)+'%'}}/></div></div><h3>{quizQuestions[qIndex].q}</h3>
+    </div>:!finished?<><div className="quiz-progress"><span>پرسش {(qIndex+1).toLocaleString('fa-IR')} از {quizQuestions.length.toLocaleString('fa-IR')}</span><div><i style={{width:((qIndex+1)/quizQuestions.length*100)+'%'}}/></div></div>{quizIsSample&&<p className="quiz-count-note">تمرین نمونهٔ آموزشی · هنوز سؤال منتشرشده‌ای در بانک این فصل وجود ندارد.</p>}<h3>{quizQuestions[qIndex].q}</h3>
      {quizQuestions[qIndex].type==='written'?<div className="written-answer"><input value={answers[qIndex]??''} onChange={e=>setAnswers(v=>({...v,[qIndex]:e.target.value}))} placeholder="پاسخ عددی خود را بنویس..." inputMode="decimal"/><small>پاسخ تشریحی این بانک فعلاً به شکل پاسخ عددی بررسی می‌شود.</small></div>:<div className="quiz-options">{quizQuestions[qIndex].a.map((a,i)=><button key={a} className={answers[qIndex]===i?'picked':''} onClick={()=>setAnswers(v=>({...v,[qIndex]:i}))}>{a}</button>)}</div>}
      <div className="quiz-controls"><button className="ghost-btn" disabled={qIndex===0} onClick={()=>setQIndex(i=>i-1)}>قبلی</button><button className="primary-btn" disabled={answers[qIndex]===undefined||String(answers[qIndex]).trim()===''} onClick={()=>qIndex===quizQuestions.length-1?setFinished(true):setQIndex(i=>i+1)}>{qIndex===quizQuestions.length-1?'دیدن نتیجه':'سؤال بعدی'} <ChevronLeft size={17}/></button></div>
-    </>:<div className="quiz-result"><span className="result-trophy"><Trophy size={38}/></span><h2>نتیجهٔ آزمون تو</h2><strong>{Math.round(20*quizQuestions.filter((q,i)=>q.type==='written'?normalizeAnswer(answers[i]).trim()===q.answer:Number(answers[i])===q.correct).length/quizQuestions.length).toLocaleString('fa-IR')} از ۲۰</strong><p>{quizQuestions.filter((q,i)=>q.type==='written'?normalizeAnswer(answers[i]).trim()===q.answer:Number(answers[i])===q.correct).length.toLocaleString('fa-IR')} پاسخ درست از {quizQuestions.length.toLocaleString('fa-IR')} پرسش</p>{quizQuestions.map((q,i)=>{const ok=q.type==='written'?normalizeAnswer(answers[i]).trim()===q.answer:Number(answers[i])===q.correct;return <div className="answer-review" key={q.id}><b>{i+1}. {q.q}</b><small className={ok?'correct':'wrong'}>{ok?'پاسخ درست':'پاسخ صحیح: '+(q.type==='written'?q.answer:q.a[q.correct])}</small><p>{q.why}</p></div>})}<button className="primary-btn" onClick={resetQuiz}><RotateCcw size={17}/> تنظیم آزمون جدید</button></div>}
+    </>:<div className="quiz-result"><span className="result-trophy"><Trophy size={38}/></span><h2>{quizIsSample?'نتیجهٔ تمرین نمونه':'نتیجهٔ آزمون تو'}</h2><strong>{Math.round(20*quizQuestions.filter((q,i)=>q.type==='written'?normalizeAnswer(answers[i]).trim()===q.answer:Number(answers[i])===q.correct).length/quizQuestions.length).toLocaleString('fa-IR')} از ۲۰</strong><p>{quizQuestions.filter((q,i)=>q.type==='written'?normalizeAnswer(answers[i]).trim()===q.answer:Number(answers[i])===q.correct).length.toLocaleString('fa-IR')} پاسخ درست از {quizQuestions.length.toLocaleString('fa-IR')} پرسش</p>{quizQuestions.map((q,i)=>{const ok=q.type==='written'?normalizeAnswer(answers[i]).trim()===q.answer:Number(answers[i])===q.correct;return <div className="answer-review" key={q.id}><b>{i+1}. {q.q}</b><small className={ok?'correct':'wrong'}>{ok?'پاسخ درست':'پاسخ صحیح: '+(q.type==='written'?q.answer:q.a[q.correct])}</small><p>{q.why}</p></div>})}<button className="primary-btn" onClick={resetQuiz}><RotateCcw size={17}/> تنظیم آزمون جدید</button></div>}
    </div></section>}
     {page==='بازی‌ها'&&<section className="content-section page-section"><SectionTitle eyebrow="بازی کن و یاد بگیر" title="شهر بازی ریاضی" desc="پایه و سپس فصل را انتخاب کن تا بازی دقیقاً از همان مبحث ساخته شود."/>
      {!gameGrade?<div className="game-grade-grid">{grades.map(g=><button key={g.n} className="game-grade-card" onClick={()=>chooseGameGrade(String(g.n))}><span>{g.n.toLocaleString('fa-IR')}</span><b>پایه {g.title}</b><small>{g.chapters.length.toLocaleString('fa-IR')} فصل درسی</small></button>)}</div>
