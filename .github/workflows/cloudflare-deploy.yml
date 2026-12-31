@@ -29,6 +29,6 @@ jobs:
         run: |
           curl --fail --silent --show-error https://riaziasan.drpanda-joon.workers.dev/api/health
           echo
-          curl --fail --silent --show-error https://riaziasan.drpanda-joon.workers.dev/api/questions/summary
+          curl --fail --silent --show-error https://riaziasan.drpanda-joon.workers.dev/api/questions?summary=1
           echo
           curl --fail --silent --show-error 'https://riaziasan.drpanda-joon.workers.dev/api/questions?grade=7&chapter=1&limit=5'
