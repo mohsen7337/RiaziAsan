@@ -99,7 +99,7 @@ export default {
       const connected = Boolean(env.AI && typeof env.AI.run === "function");
       return withCors(json({ ok: true, service: "riazi-asan-ai", connected, check: "binding-only" }), request);
     }
-    if (url.pathname === "/api/questions/summary" && request.method === "GET") {
+    if ((url.pathname === "/api/questions/summary" || (url.pathname === "/api/questions" && url.searchParams.get("summary") === "1")) && request.method === "GET") {
       if (!env.DB) return withCors(json({ error: "اتصال پایگاه سؤال تنظیم نشده است." }, 503), request);
       try {
         const counts = await env.DB.prepare(`
