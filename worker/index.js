@@ -70,8 +70,12 @@ export default {
       const limitRaw = url.searchParams.get("limit") || "50";
       const limit = /^\\d+$/.test(limitRaw) ? Math.min(100, Math.max(1, Number(limitRaw))) : 50;
       const topics = url.searchParams.getAll("topic").flatMap(value => value.split(",")).map(value => value.trim()).filter(Boolean).slice(0, 20);
+      const type = url.searchParams.get("type");
+      const validTypes = new Set(["multiple_choice", "constructed_response", "integrated"]);
+      if (type && type !== "mixed" && !validTypes.has(type)) return withCors(json({ error: "نوع سؤال معتبر نیست." }, 400), request);
       const where = ["status = 'published'"];
       const values = [];
+      if (type && type !== "mixed") { where.push("question_type = ?"); values.push(type); }
       if (gradeRaw) { where.push("grade = ?"); values.push(Number(gradeRaw)); }
       if (gradeRaw && Number(gradeRaw) >= 10) { where.push("track = ?"); values.push(track); }
       if (gradeRaw && Number(gradeRaw) <= 9) { where.push("track = 'general'"); }
