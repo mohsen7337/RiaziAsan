@@ -98,7 +98,7 @@ function App(){
  const gameCorrectCount=activeGame?activeGame.questions.filter((q,i)=>String(gameResponses[i]??'')===String(q.answer)).length:0
  const lessonKey=(g,c)=>g.n+'-'+c
  const navItems=[['خانه',Home],['پایه‌ها',GraduationCap],['آزمون',Target],['بازی‌ها',Gamepad2],['معلم هوشمند',BrainCircuit]]
-return <div className="app-shell"
+return <div className="app-shell" dir="rtl">
   <div className="ambient ambient-one"/><div className="ambient ambient-two"/>
   <header className="topbar">
    <button className="brand" onClick={()=>go('خانه')}><span className="brand-mark"><Calculator size={25}/><i>✦</i></span><span><b>ریاضی<span>آسان</span></b><small>دنیای شیرین یادگیری ریاضی</small></span></button>
