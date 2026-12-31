@@ -25,20 +25,40 @@ function allowedRequest(request) {
 }
 
 function extractText(result) {
-  if (typeof result === "string") return result;
-  return result?.response || result?.answer || result?.description || result?.text || JSON.stringify(result);
+  if (typeof result === "string") {
+    const value = result.trim();
+    if ((value.startsWith("{") && value.endsWith("}")) || (value.startsWith("[") && value.endsWith("]"))) {
+      try { return extractText(JSON.parse(value)); } catch {}
+    }
+    return result;
+  }
+  if (!result || typeof result !== "object") return String(result ?? "");
+  const direct = result.response ?? result.answer ?? result.output_text ?? result.description ?? result.text;
+  if (typeof direct === "string" && direct.trim()) return direct.trim();
+  const message = result.choices?.[0]?.message ?? result.choices?.[0]?.delta;
+  if (typeof message?.content === "string" && message.content.trim()) return message.content.trim();
+  if (Array.isArray(message?.content)) {
+    const parts = message.content.map(part => typeof part === "string" ? part : part?.text).filter(Boolean);
+    if (parts.length) return parts.join("\n").trim();
+  }
+  if (Array.isArray(result.content)) {
+    const parts = result.content.map(part => typeof part === "string" ? part : part?.text).filter(Boolean);
+    if (parts.length) return parts.join("\n").trim();
+  }
+  if (typeof result.result === "string") return extractText(result.result);
+  return "";
 }
 
 async function answerWithModel(env, messages) {
   let primaryError;
   try {
-    const result = await env.AI.run(PRIMARY_MODEL, { messages, max_tokens: 900, temperature: 0.25 });
+    const result = await env.AI.run(PRIMARY_MODEL, { messages, max_tokens: 1400, temperature: 0.25 });
     return { answer: extractText(result), model: PRIMARY_MODEL, fallback: false };
   } catch (error) {
     primaryError = error;
   }
   try {
-    const result = await env.AI.run(FALLBACK_MODEL, { messages, max_tokens: 750, temperature: 0.25 });
+    const result = await env.AI.run(FALLBACK_MODEL, { messages, max_tokens: 1200, temperature: 0.25 });
     return { answer: extractText(result), model: FALLBACK_MODEL, fallback: true };
   } catch (fallbackError) {
     throw new Error("مدل اصلی و پشتیبان در دسترس نیستند. ممکن است سهمیهٔ رایگان روزانه تمام شده باشد. " + String(fallbackError?.message || primaryError?.message || ""));
