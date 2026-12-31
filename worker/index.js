@@ -60,15 +60,15 @@ export default {
       const chapterRaw = url.searchParams.get("chapter");
       const track = url.searchParams.get("track") || "general";
       const validTracks = new Set(["general", "math_physics", "experimental_sciences", "humanities"]);
-      if (gradeRaw && (!/^\\d+$/.test(gradeRaw) || Number(gradeRaw) < 7 || Number(gradeRaw) > 12)) {
+      if (gradeRaw && (!/^\d+$/.test(gradeRaw) || Number(gradeRaw) < 7 || Number(gradeRaw) > 12)) {
         return withCors(json({ error: "پایه تحصیلی معتبر نیست." }, 400), request);
       }
       if (!validTracks.has(track)) return withCors(json({ error: "رشته تحصیلی معتبر نیست." }, 400), request);
-      if (chapterRaw && (!/^\\d+$/.test(chapterRaw) || Number(chapterRaw) < 1 || Number(chapterRaw) > 30)) {
+      if (chapterRaw && (!/^\d+$/.test(chapterRaw) || Number(chapterRaw) < 1 || Number(chapterRaw) > 30)) {
         return withCors(json({ error: "شماره فصل معتبر نیست." }, 400), request);
       }
       const limitRaw = url.searchParams.get("limit") || "50";
-      const limit = /^\\d+$/.test(limitRaw) ? Math.min(100, Math.max(1, Number(limitRaw))) : 50;
+      const limit = /^\d+$/.test(limitRaw) ? Math.min(100, Math.max(1, Number(limitRaw))) : 50;
       const topics = url.searchParams.getAll("topic").flatMap(value => value.split(",")).map(value => value.trim()).filter(Boolean).slice(0, 20);
       const type = url.searchParams.get("type");
       const validTypes = new Set(["multiple_choice", "constructed_response", "integrated"]);
@@ -157,7 +157,7 @@ function safeJson(value, fallback) {
 function corsHeaders(request) {
   const requestOrigin = new URL(request.url).origin;
   const origin = request.headers.get("Origin") || requestOrigin;
-  const localDev = /^https?:\\/\\/(localhost|127\\.0\\.0\\.1)(:\\d+)?$/.test(origin);
+  const localDev = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin);
   const allowedOrigin = origin === requestOrigin || localDev ? origin : requestOrigin;
   return {
     "access-control-allow-origin": allowedOrigin,
