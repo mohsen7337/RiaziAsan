@@ -49,20 +49,27 @@ function extractText(result) {
   return "";
 }
 
-async function answerWithModel(env, messages) {
-  let primaryError;
-  try {
-    const result = await env.AI.run(PRIMARY_MODEL, { messages, max_tokens: 1400, temperature: 0.25 });
-    return { answer: extractText(result), model: PRIMARY_MODEL, fallback: false };
-  } catch (error) {
-    primaryError = error;
-  }
-  try {
-    const result = await env.AI.run(FALLBACK_MODEL, { messages, max_tokens: 1200, temperature: 0.25 });
-    return { answer: extractText(result), model: FALLBACK_MODEL, fallback: true };
-  } catch (fallbackError) {
-    throw new Error("مدل اصلی و پشتیبان در دسترس نیستند. ممکن است سهمیهٔ رایگان روزانه تمام شده باشد. " + String(fallbackError?.message || primaryError?.message || ""));
-  }
+function answerQuality(answer) {
+  const value = String(answer || "").trim();
+  if (value.length < 25) return -100;
+  let score = Math.min(value.length, 1800) / 100;
+  if (/[\u0600-\u06FF]/.test(value)) score += 4;
+  if (/\\b(?:undefined|null|NaN)\\b/.test(value)) score -= 20;
+  return score;
+}
+async function answerWithModels(env, messages) {
+  const settled = await Promise.allSettled([
+    env.AI.run(PRIMARY_MODEL, { messages, max_tokens: 1400, temperature: 0.2 }),
+    env.AI.run(FALLBACK_MODEL, { messages, max_tokens: 1400, temperature: 0.2 })
+  ]);
+  const candidates = settled.map((item, index) => ({
+    answer: item.status === "fulfilled" ? extractText(item.value) : "",
+    model: index === 0 ? PRIMARY_MODEL : FALLBACK_MODEL
+  })).filter(item => item.answer.trim());
+  if (!candidates.length) throw new Error("پاسخ‌گویی هوشمند فعلاً ممکن نیست. ممکن است سرویس یا سهمیهٔ مدل‌ها در دسترس نباشد؛ کمی بعد دوباره تلاش کن.");
+  candidates.sort((a, b) => answerQuality(b.answer) - answerQuality(a.answer));
+  const best = candidates[0];
+  return { answer: best.answer, model: best.model, fallback: best.model === FALLBACK_MODEL, modelsResponded: candidates.length };
 }
 
 export default {
@@ -72,29 +79,9 @@ export default {
       return new Response(null, { headers: corsHeaders(request) });
     }
     if (url.pathname === "/api/health") {
-      let connected = false;
-      if (env.AI && typeof env.AI.run === "function") {
-        try {
-          await env.AI.run(PRIMARY_MODEL, {
-            messages: [{ role: "user", content: "فقط بنویس: آماده" }],
-            max_tokens: 8,
-            temperature: 0
-          });
-          connected = true;
-        } catch {
-          try {
-            await env.AI.run(FALLBACK_MODEL, {
-              messages: [{ role: "user", content: "فقط بنویس: آماده" }],
-              max_tokens: 8,
-              temperature: 0
-            });
-            connected = true;
-          } catch {
-            connected = false;
-          }
-        }
-      }
-      return withCors(json({ ok: true, service: "riazi-asan-ai", connected }), request);
+      // Binding-only check; no inference request or model quota consumption.
+      const connected = Boolean(env.AI && typeof env.AI.run === "function");
+      return withCors(json({ ok: true, service: "riazi-asan-ai", connected, check: "binding-only" }), request);
     }
     if (url.pathname === "/api/questions" && request.method === "GET") {
       if (!env.DB) return withCors(json({ error: "اتصال پایگاه سؤال تنظیم نشده است." }, 503), request);
@@ -177,12 +164,14 @@ export default {
         body.mode ? "نوع درخواست: " + String(body.mode).slice(0, 40) : ""
       ].filter(Boolean).join("\n");
       const userText = (context ? context + "\n" : "") + (message || "لطفاً پاسخ دانش‌آموز را از روی تصویر بررسی کن.") + (imageText ? "\n\nمتن و برداشت استخراج‌شده از تصویر:\n" + imageText : "");
+      const history = Array.isArray(body.history) ? body.history.slice(-12).map(item => ({
+        role: item && item.role === "assistant" ? "assistant" : "user",
+        content: String(item && item.content || "").slice(0, 2500)
+      })).filter(item => item.content) : [];
+      const messages = [{ role: "system", content: system }, ...history, { role: "user", content: userText }];
       try {
-        const result = await answerWithModel(env, [
-          { role: "system", content: system },
-          { role: "user", content: userText }
-        ]);
-        return withCors(json({ ok: true, answer: result.answer, model: result.model, fallback: result.fallback, imageProcessed: Boolean(imageData) }), request);
+        const result = await answerWithModels(env, messages);
+        return withCors(json({ ok: true, answer: result.answer, model: result.model, fallback: result.fallback, modelsResponded: result.modelsResponded, imageProcessed: Boolean(imageData) }), request);
       } catch (error) {
         return withCors(json({ error: error.message || "سرویس هوش مصنوعی موقتاً در دسترس نیست." }, 503), request);
       }
