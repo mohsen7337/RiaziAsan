@@ -131,7 +131,15 @@ export default {
           SELECT grade, track, status, COUNT(*) AS total
           FROM question_bank GROUP BY grade, track, status ORDER BY grade, track, status
         `).all();
-        return withCors(json({ ok: true, counts, quality, byGrade: byGrade.results || [], note: "این گزارش فقط کنترل ساختاری است و جایگزین بازبینی علمی پاسخ‌ها نیست." }), request);
+        const flaggedIds = await env.DB.prepare(`
+          SELECT id, grade, chapter_number FROM question_bank q
+          WHERE question_type='multiple_choice' AND NOT EXISTS (
+            SELECT 1 FROM json_each(
+              CASE WHEN json_valid(options_json)=1 AND json_type(options_json)='array' THEN options_json ELSE '[]' END
+            ) item WHERE CAST(item.value AS TEXT)=correct_answer
+          ) LIMIT 20
+        `).all();
+        return withCors(json({ ok: true, counts, quality, byGrade: byGrade.results || [], flaggedIds: flaggedIds.results || [], note: "این گزارش فقط کنترل ساختاری است و جایگزین بازبینی علمی پاسخ‌ها نیست." }), request);
       } catch (error) {
         return withCors(json({ error: "گزارش بانک سؤال از پایگاه داده دریافت نشد." }, 500), request);
       }
