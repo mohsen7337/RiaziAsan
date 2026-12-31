@@ -89,7 +89,7 @@ function App(){
    }).filter(q=>q.type!=='choice'||(q.a.length>=2&&q.correct>=0));
    if(!pool.length){
     const selectedGrade=grades.find(g=>g.n===Number(quizGrade));
-    const selectedChapter=selectedGrade?.chapters[Number(quizChapter)-1]||'ریاضی';
+    const selectedChapter=getCurriculum(Number(quizGrade),quizTrack)[Number(quizChapter)-1]||selectedGrade?.chapters[Number(quizChapter)-1]||'ریاضی';
     const sample=lessonFor(Number(quizGrade),selectedChapter);
     pool.push({id:`sample-${quizGrade}-${quizChapter}`,q:sample.exercise,a:sample.options,correct:sample.answer,answer:sample.options[sample.answer],why:sample.explanation,type:'choice'});
     setQuizIsSample(true);
@@ -163,8 +163,8 @@ return <div className="app-shell" dir="rtl">
     {page==='آزمون'&&<section className="content-section page-section"><SectionTitle eyebrow="خودت را بسنج" title="آزمون هوشمند ریاضی" desc="درس و نوع پاسخ را انتخاب کن؛ حداکثر ۱۰ سؤال از بانک یا تمرین نمونه دریافت می‌کنی."/><div className="quiz-card">
     {!quizQuestions.length?<div className="quiz-setup">
      <h3>تنظیم آزمون</h3><p>سؤال‌های بازبینی و منتشرشده از بانک دریافت می‌شوند. اگر هنوز سؤالی منتشر نشده باشد، یک تمرین نمونهٔ آموزشی از همان مبحث نمایش داده می‌شود.</p>
-     <b>پایه تحصیلی</b><select className="quiz-select" value={quizGrade} onChange={e=>{setQuizGrade(e.target.value);setQuizChapter('1');setQuizTrack('general')}}>{grades.map(g=><option key={g.n} value={String(g.n)}>پایه {g.title}</option>)}</select>
-     <b>فصل</b><select className="quiz-select" value={quizChapter} onChange={e=>setQuizChapter(e.target.value)}>{(grades.find(g=>g.n===Number(quizGrade))?.chapters||[]).map((name,index)=><option key={index} value={String(index+1)}>فصل {index+1} ـ {name}</option>)}</select>
+     <b>پایه تحصیلی</b><select className="quiz-select" value={quizGrade} onChange={e=>{setQuizGrade(e.target.value);setQuizChapter('1');setQuizTrack(Number(e.target.value)>=10?'experimental_sciences':'general')}}>{grades.map(g=><option key={g.n} value={String(g.n)}>پایه {g.title}</option>)}</select>
+     <b>فصل</b><select className="quiz-select" value={quizChapter} onChange={e=>setQuizChapter(e.target.value)}>{getCurriculum(Number(quizGrade),quizTrack).map((name,index)=><option key={index} value={String(index+1)}>فصل {index+1} ـ {name}</option>)}</select>
      {Number(quizGrade)>=10&&<><b>رشته تحصیلی</b><div className="quiz-mode-picker">{[['math_physics','ریاضی و فیزیک'],['experimental_sciences','علوم تجربی'],['humanities','علوم انسانی']].map(([value,label])=><button type="button" key={value} className={quizTrack===value?'chosen':''} onClick={()=>setQuizTrack(value)}>{label}</button>)}</div></>}
      <b>نوع پاسخ‌گویی</b><div className="quiz-mode-picker">{[['choice','چهارگزینه‌ای'],['written','تشریحی'],['mixed','ترکیبی']].map(([v,label])=><button key={v} className={quizMode===v?'chosen':''} onClick={()=>setQuizMode(v)}>{label}</button>)}</div>
      <div className="quiz-count-note"><strong>حداکثر ۱۰ سؤال</strong><span>از بانک منتشرشده یا تمرین نمونهٔ همان مبحث</span></div>
