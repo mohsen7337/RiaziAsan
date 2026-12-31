@@ -158,7 +158,8 @@ function corsHeaders(request) {
   const requestOrigin = new URL(request.url).origin;
   const origin = request.headers.get("Origin") || requestOrigin;
   const localDev = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin);
-  const allowedOrigin = origin === requestOrigin || localDev ? origin : requestOrigin;
+  const allowedOrigins = new Set([requestOrigin, "https://mohsen7337.github.io", "http://localhost:5173", "http://127.0.0.1:5173"]);
+  const allowedOrigin = allowedOrigins.has(origin) || localDev ? origin : requestOrigin;
   return {
     "access-control-allow-origin": allowedOrigin,
     "access-control-allow-methods": "GET, POST, OPTIONS",
