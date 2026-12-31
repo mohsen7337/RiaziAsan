@@ -161,6 +161,7 @@ return <div className="app-shell" dir="rtl">
    <div className="mobile-bottom">
   {toast&&<div className="toast"><CheckCircle2 size={17}/>{toast}</div>}
  </div>
+ </div>
 }
 function SectionTitle({eyebrow,title,desc}){return <div className="section-title"><span className="eyebrow">{eyebrow}</span><h2>{title}</h2><p>{desc}</p></div>}
 function GradeGrid({grades,onSelect}){return <div className="grade-grid">{grades.map(g=><button className="grade-card" key={g.n} onClick={()=>onSelect(g)}><span className={'grade-number '+g.color}>{g.n.toLocaleString('fa-IR')}</span><span className="grade-copy"><b>پایه {g.title}</b><small>{g.chapters.length.toLocaleString('fa-IR')} فصل آموزشی</small><em>{g.desc}</em></span><span className="grade-arrow"><ChevronLeft size={18}/></span></button>)}{!grades.length&&<p className="empty-state">موردی با این جست‌وجو پیدا نشد.</p>}</div>}
