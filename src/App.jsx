@@ -1,7 +1,6 @@
 import React, { useMemo, useRef, useState } from 'react'
 import { BookOpen, BrainCircuit, Calculator, Gamepad2, GraduationCap, Search, Sparkles, Trophy, ChevronLeft, Menu, X, Star, Target, CheckCircle2, ArrowRight, Lightbulb, Send, RotateCcw, Award, MessageCircle, Home, Camera } from 'lucide-react'
 import { askMathTeacher } from './lib/aiClient'
-import { questionBanks } from './data/questionBanks'
 const normalizeAnswer = value => String(value ?? '').replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[−–]/g, '-')
 
 const grades = [
@@ -22,7 +21,7 @@ const features = [
 function App(){
  const [page,setPage]=useState('خانه'),[grade,setGrade]=useState(null),[track,setTrack]=useState(''),[chapter,setChapter]=useState(null),[query,setQuery]=useState(''),[mobile,setMobile]=useState(false),[toast,setToast]=useState('')
  const [done,setDone]=useState(()=>{try{return JSON.parse(localStorage.getItem('riazi-done')||'[]')}catch{return []}})
- const [qIndex,setQIndex]=useState(0),[answers,setAnswers]=useState({}),[finished,setFinished]=useState(false),[quizQuestions,setQuizQuestions]=useState([]),[quizTopics,setQuizTopics]=useState(['عددهای صحیح']),[quizMode,setQuizMode]=useState('choice')
+ const [qIndex,setQIndex]=useState(0),[answers,setAnswers]=useState({}),[finished,setFinished]=useState(false),[quizQuestions,setQuizQuestions]=useState([]),[quizTopics,setQuizTopics]=useState(['عددهای صحیح']),[quizMode,setQuizMode]=useState('choice'),[quizLoading,setQuizLoading]=useState(false)
  const [gameNum,setGameNum]=useState(6),[gameAnswer,setGameAnswer]=useState(''),[gameScore,setGameScore]=useState(0),[gameFeedback,setGameFeedback]=useState('')
  const [chat,setChat]=useState([{role:'bot',text:'سلام قهرمان ریاضی! 🌟 سؤال درسی‌ات را بنویس یا از برگه‌ات عکس بگیر تا با هم بررسی کنیم.'}]),[chatInput,setChatInput]=useState(''),[chatImage,setChatImage]=useState(''),[chatImageName,setChatImageName]=useState(''),[aiLoading,setAiLoading]=useState(false)
  const chatFileRef=useRef(null)
@@ -32,11 +31,26 @@ function App(){
  const markDone=(id)=>{const next=[...new Set([...done,id])];setDone(next);localStorage.setItem('riazi-done',JSON.stringify(next));notify('آفرین! پیشرفتت ذخیره شد.')}
  const filtered=useMemo(()=>grades.filter(g=>(g.title+' '+g.n+' '+g.chapters.join(' ')).includes(search.trim())),[search])
  const go=(p)=>{setPage(p);setGrade(null);setChapter(null);setMobile(false)}
- const startQuiz=()=>{
-  const pool=quizTopics.flatMap(topic=>questionBanks[topic]||[]);
-  if(!pool.length){notify('هنوز بانک سؤال این درس آماده نشده است. فعلاً «عددهای صحیح» را هم انتخاب کن.');return}
-  const shuffled=[...pool];for(let i=shuffled.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[shuffled[i],shuffled[j]]=[shuffled[j],shuffled[i]]}const selected=shuffled.slice(0,10).map(q=>({...q,type:quizMode==='mixed'?(Math.random()<.5?'written':'choice'):quizMode}));
-  setQuizQuestions(selected);setQIndex(0);setAnswers({});setFinished(false);setPage('آزمون')
+ const startQuiz=async()=>{
+  setQuizLoading(true);
+  try{
+   const params=new URLSearchParams({grade:'7',track:'general',chapter:'1',limit:'100'});
+   quizTopics.forEach(topic=>params.append('topic',topic));
+   const response=await fetch('/api/questions?'+params.toString());
+   const data=await response.json().catch(()=>({}));
+   if(!response.ok||!data.ok)throw new Error(data.error||'دریافت سؤال‌ها ممکن نشد.');
+   const pool=(data.questions||[]).map(row=>{
+    const options=Array.isArray(row.options)?row.options:[];
+    const isChoice=row.question_type==='multiple_choice';
+    return {id:row.id,q:row.prompt,a:options,correct:options.indexOf(row.correct_answer),answer:row.correct_answer,why:row.solution,type:isChoice?'choice':'written'};
+   }).filter(q=>q.type!=='choice'||(q.a.length>=2&&q.correct>=0));
+   if(!pool.length){notify('فعلاً سؤال منتشرشده‌ای برای این انتخاب وجود ندارد. سؤال‌های draft پس از بازبینی و انتشار در آزمون نمایش داده می‌شوند.');return}
+   const shuffled=[...pool];
+   for(let i=shuffled.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[shuffled[i],shuffled[j]]=[shuffled[j],shuffled[i]]}
+   const selected=shuffled.slice(0,10);
+   setQuizQuestions(selected);setQIndex(0);setAnswers({});setFinished(false);setPage('آزمون');
+  }catch(error){notify(error.message||'ارتباط با بانک سؤال برقرار نشد.')}
+  finally{setQuizLoading(false)}
  }
  const resetQuiz=()=>{setQuizQuestions([]);setAnswers({});setFinished(false);setQIndex(0)}
  const sendChat=async()=>{
@@ -80,11 +94,11 @@ function App(){
    {grade&&chapter&&<section className="lesson-page"><button className="back-link" onClick={()=>setChapter(null)}>→ بازگشت به فصل‌ها</button><span className="eyebrow">پایه {grade.title} · فصل {(chapter.index+1).toLocaleString('fa-IR')}</span><h2>{chapter.name}</h2><div className="lesson-card"><span className="lesson-label">یاد بگیریم</span><h3>ایدهٔ اصلی این درس چیست؟</h3><p>در ریاضی، برای حل هر مسئله بهتر است ابتدا اطلاعات داده‌شده را پیدا کنیم، سپس رابطهٔ میان آن‌ها را تشخیص دهیم و در پایان پاسخ را بررسی کنیم.</p><div className="example-box"><b>مثال حل‌شده</b><p>اگر بخواهیم حاصل ۱۸ + ۲۷ را به دست آوریم:</p><ol><li>دهگان‌ها را جمع می‌کنیم: ۱۰ + ۲۰ = ۳۰</li><li>یکان‌ها را جمع می‌کنیم: ۸ + ۷ = ۱۵</li><li>دو نتیجه را جمع می‌کنیم: ۳۰ + ۱۵ = ۴۵</li></ol><strong>پاسخ: ۴۵</strong></div><h3>حالا تو امتحان کن!</h3><p>حاصل ۲۴ + ۱۹ کدام است؟</p><div className="practice-options">{['۳۳','۴۳','۴۵','۵۳'].map((v,i)=><button key={v} onClick={()=>{notify(i===1?'آفرین! پاسخ درست است.':'دوباره تلاش کن؛ یکان‌ها را هم جمع کن.');if(i===1)markDone(lessonKey(grade,chapter.index))}}>{v}</button>)}</div></div><button className="primary-btn complete-btn" onClick={()=>markDone(lessonKey(grade,chapter.index))}><CheckCircle2 size={18}/> علامت‌گذاری به‌عنوان تکمیل‌شده</button></section>}
    {page==='آزمون'&&<section className="content-section page-section"><SectionTitle eyebrow="خودت را بسنج" title="آزمون هوشمند ریاضی" desc="درس‌ها و نوع پاسخ را انتخاب کن؛ در هر آزمون ۱۰ سؤال تصادفی دریافت می‌کنی."/><div className="quiz-card">
     {!quizQuestions.length?<div className="quiz-setup">
-     <h3>تنظیم آزمون</h3><p>بانک آزمایشی فعال فعلاً شامل ۱۰۰ سؤال از مبحث عددهای صحیح پایه هفتم است؛ بانک فصل‌های دیگر به‌تدریج تکمیل می‌شود.</p>
-     <b>انتخاب چند مبحث</b><div className="topic-checks">{['عددهای صحیح','راهبردهای حل مسئله','جبر و معادله','توان و جذر'].map(topic=><label key={topic}><input type="checkbox" checked={quizTopics.includes(topic)} onChange={e=>setQuizTopics(v=>e.target.checked?[...v,topic]:v.filter(x=>x!==topic))}/>{topic}{questionBanks[topic]?<small>۱۰۰ سؤال</small>:<small>به‌زودی</small>}</label>)}</div>
+     <h3>تنظیم آزمون</h3><p>سؤال‌ها از پایگاه داده دریافت می‌شوند. فقط سؤال‌هایی که بازبینی و منتشر شده‌اند در آزمون قرار می‌گیرند.</p>
+     <b>انتخاب چند مبحث</b><div className="topic-checks">{['رسم شکل','الگوسازی','الگویابی','حذف حالت‌های نامطلوب','حدس و آزمایش','زیرمسئله','حل مسئله ساده‌تر','روش‌های نمادین','ترکیب راهبردها'].map(topic=><label key={topic}><input type="checkbox" checked={quizTopics.includes(topic)} onChange={e=>setQuizTopics(v=>e.target.checked?[...v,topic]:v.filter(x=>x!==topic))}/>{topic}<small>بانک فصل اول</small></label>)}</div>
      <b>نوع پاسخ‌گویی</b><div className="quiz-mode-picker">{[['choice','چهارگزینه‌ای'],['written','تشریحی'],['mixed','ترکیبی']].map(([v,label])=><button key={v} className={quizMode===v?'chosen':''} onClick={()=>setQuizMode(v)}>{label}</button>)}</div>
      <div className="quiz-count-note"><strong>۱۰ سؤال</strong><span>انتخاب تصادفی از بانک مبحث‌های آماده</span></div>
-     <button className="primary-btn" onClick={startQuiz}>شروع آزمون <ChevronLeft size={17}/></button>
+     <button className="primary-btn" onClick={startQuiz} disabled={quizLoading||quizTopics.length===0}>{quizLoading?'در حال دریافت سؤال‌ها…':'شروع آزمون'} <ChevronLeft size={17}/></button>
     </div>:!finished?<><div className="quiz-progress"><span>پرسش {(qIndex+1).toLocaleString('fa-IR')} از {quizQuestions.length.toLocaleString('fa-IR')}</span><div><i style={{width:((qIndex+1)/quizQuestions.length*100)+'%'}}/></div></div><h3>{quizQuestions[qIndex].q}</h3>
      {quizQuestions[qIndex].type==='written'?<div className="written-answer"><input value={answers[qIndex]??''} onChange={e=>setAnswers(v=>({...v,[qIndex]:e.target.value}))} placeholder="پاسخ عددی خود را بنویس..." inputMode="decimal"/><small>پاسخ تشریحی این بانک فعلاً به شکل پاسخ عددی بررسی می‌شود.</small></div>:<div className="quiz-options">{quizQuestions[qIndex].a.map((a,i)=><button key={a} className={answers[qIndex]===i?'picked':''} onClick={()=>setAnswers(v=>({...v,[qIndex]:i}))}>{a}</button>)}</div>}
      <div className="quiz-controls"><button className="ghost-btn" disabled={qIndex===0} onClick={()=>setQIndex(i=>i-1)}>قبلی</button><button className="primary-btn" disabled={answers[qIndex]===undefined||String(answers[qIndex]).trim()===''} onClick={()=>qIndex===quizQuestions.length-1?setFinished(true):setQIndex(i=>i+1)}>{qIndex===quizQuestions.length-1?'دیدن نتیجه':'سؤال بعدی'} <ChevronLeft size={17}/></button></div>
