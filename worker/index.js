@@ -52,11 +52,15 @@ function extractText(result) {
 function answerQuality(answer) {
   const value = String(answer || "").trim();
   if (value.length < 25) return -100;
+  if (!/[\u0600-\u06FF]/.test(value)) return -100;
+  if (/^\s*[\[{]/.test(value) || /"(?:model|choices|reasoning|usage)"\s*:/i.test(value)) return -100;
   let score = Math.min(value.length, 1800) / 100;
-  if (/[\u0600-\u06FF]/.test(value)) score += 4;
-  if (/\\b(?:undefined|null|NaN)\\b/.test(value)) score -= 20;
+  if (/(?:مرحله|گام|ابتدا|سپس|بنابراین|در نتیجه|پاسخ نهایی)/.test(value)) score += 3;
+  if (/\b(?:undefined|null|NaN)\b/i.test(value)) score -= 20;
+  if (/(?:به عنوان یک مدل زبانی|as an ai language model)/i.test(value)) score -= 8;
   return score;
 }
+
 async function answerWithModels(env, messages) {
   const settled = await Promise.allSettled([
     env.AI.run(PRIMARY_MODEL, { messages, max_tokens: 1400, temperature: 0.2 }),
