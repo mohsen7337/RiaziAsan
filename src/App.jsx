@@ -21,7 +21,7 @@ const features = [
 function App(){
  const [page,setPage]=useState('خانه'),[grade,setGrade]=useState(null),[track,setTrack]=useState(''),[chapter,setChapter]=useState(null),[query,setQuery]=useState(''),[mobile,setMobile]=useState(false),[toast,setToast]=useState('')
  const [done,setDone]=useState(()=>{try{return JSON.parse(localStorage.getItem('riazi-done')||'[]')}catch{return []}})
- const [qIndex,setQIndex]=useState(0),[answers,setAnswers]=useState({}),[finished,setFinished]=useState(false),[quizQuestions,setQuizQuestions]=useState([]),[quizTopics,setQuizTopics]=useState(['عددهای صحیح']),[quizMode,setQuizMode]=useState('choice'),[quizLoading,setQuizLoading]=useState(false)
+ const [qIndex,setQIndex]=useState(0),[answers,setAnswers]=useState({}),[finished,setFinished]=useState(false),[quizQuestions,setQuizQuestions]=useState([]),[quizGrade,setQuizGrade]=useState('7'),[quizChapter,setQuizChapter]=useState('1'),[quizTrack,setQuizTrack]=useState('general'),[quizMode,setQuizMode]=useState('choice'),[quizLoading,setQuizLoading]=useState(false)
  const [gameNum,setGameNum]=useState(6),[gameAnswer,setGameAnswer]=useState(''),[gameScore,setGameScore]=useState(0),[gameFeedback,setGameFeedback]=useState('')
  const [chat,setChat]=useState([{role:'bot',text:'سلام قهرمان ریاضی! 🌟 سؤال درسی‌ات را بنویس یا از برگه‌ات عکس بگیر تا با هم بررسی کنیم.'}]),[chatInput,setChatInput]=useState(''),[chatImage,setChatImage]=useState(''),[chatImageName,setChatImageName]=useState(''),[aiLoading,setAiLoading]=useState(false)
  const chatFileRef=useRef(null)
@@ -35,8 +35,7 @@ function App(){
   setQuizLoading(true);
   try{
    const selectedType=quizMode==='choice'?'multiple_choice':quizMode==='written'?'constructed_response':'mixed';
-   const params=new URLSearchParams({grade:'7',track:'general',chapter:'1',limit:'100',type:selectedType});
-   quizTopics.forEach(topic=>params.append('topic',topic));
+   const params=new URLSearchParams({grade:quizGrade,track:quizTrack,chapter:quizChapter,limit:'100',type:selectedType});
    const response=await fetch('/api/questions?'+params.toString());
    const data=await response.json().catch(()=>({}));
    if(!response.ok||!data.ok)throw new Error(data.error||'دریافت سؤال‌ها ممکن نشد.');
@@ -96,10 +95,12 @@ function App(){
    {page==='آزمون'&&<section className="content-section page-section"><SectionTitle eyebrow="خودت را بسنج" title="آزمون هوشمند ریاضی" desc="درس‌ها و نوع پاسخ را انتخاب کن؛ در هر آزمون ۱۰ سؤال تصادفی دریافت می‌کنی."/><div className="quiz-card">
     {!quizQuestions.length?<div className="quiz-setup">
      <h3>تنظیم آزمون</h3><p>سؤال‌ها از پایگاه داده دریافت می‌شوند. فقط سؤال‌هایی که بازبینی و منتشر شده‌اند در آزمون قرار می‌گیرند.</p>
-     <b>انتخاب چند مبحث</b><div className="topic-checks">{['رسم شکل','الگوسازی','الگویابی','حذف حالت‌های نامطلوب','حدس و آزمایش','زیرمسئله','حل مسئله ساده‌تر','روش‌های نمادین','ترکیب راهبردها'].map(topic=><label key={topic}><input type="checkbox" checked={quizTopics.includes(topic)} onChange={e=>setQuizTopics(v=>e.target.checked?[...v,topic]:v.filter(x=>x!==topic))}/>{topic}<small>بانک فصل اول</small></label>)}</div>
+     <b>پایه تحصیلی</b><select className="quiz-select" value={quizGrade} onChange={e=>{setQuizGrade(e.target.value);setQuizChapter('1');setQuizTrack('general')}}>{grades.map(g=><option key={g.n} value={String(g.n)}>پایه {g.title}</option>)}</select>
+     <b>فصل</b><select className="quiz-select" value={quizChapter} onChange={e=>setQuizChapter(e.target.value)}>{(grades.find(g=>g.n===Number(quizGrade))?.chapters||[]).map((name,index)=><option key={index} value={String(index+1)}>فصل {index+1} ـ {name}</option>)}</select>
+     {Number(quizGrade)>=10&&<><b>رشته تحصیلی</b><div className="quiz-mode-picker">{[['math_physics','ریاضی و فیزیک'],['experimental_sciences','علوم تجربی'],['humanities','علوم انسانی']].map(([value,label])=><button type="button" key={value} className={quizTrack===value?'chosen':''} onClick={()=>setQuizTrack(value)}>{label}</button>)}</div></>}
      <b>نوع پاسخ‌گویی</b><div className="quiz-mode-picker">{[['choice','چهارگزینه‌ای'],['written','تشریحی'],['mixed','ترکیبی']].map(([v,label])=><button key={v} className={quizMode===v?'chosen':''} onClick={()=>setQuizMode(v)}>{label}</button>)}</div>
      <div className="quiz-count-note"><strong>۱۰ سؤال</strong><span>انتخاب تصادفی از بانک مبحث‌های آماده</span></div>
-     <button className="primary-btn" onClick={startQuiz} disabled={quizLoading||quizTopics.length===0}>{quizLoading?'در حال دریافت سؤال‌ها…':'شروع آزمون'} <ChevronLeft size={17}/></button>
+     <button className="primary-btn" onClick={startQuiz} disabled={quizLoading}>{quizLoading?'در حال دریافت سؤال‌ها…':'شروع آزمون'} <ChevronLeft size={17}/></button>
     </div>:!finished?<><div className="quiz-progress"><span>پرسش {(qIndex+1).toLocaleString('fa-IR')} از {quizQuestions.length.toLocaleString('fa-IR')}</span><div><i style={{width:((qIndex+1)/quizQuestions.length*100)+'%'}}/></div></div><h3>{quizQuestions[qIndex].q}</h3>
      {quizQuestions[qIndex].type==='written'?<div className="written-answer"><input value={answers[qIndex]??''} onChange={e=>setAnswers(v=>({...v,[qIndex]:e.target.value}))} placeholder="پاسخ عددی خود را بنویس..." inputMode="decimal"/><small>پاسخ تشریحی این بانک فعلاً به شکل پاسخ عددی بررسی می‌شود.</small></div>:<div className="quiz-options">{quizQuestions[qIndex].a.map((a,i)=><button key={a} className={answers[qIndex]===i?'picked':''} onClick={()=>setAnswers(v=>({...v,[qIndex]:i}))}>{a}</button>)}</div>}
      <div className="quiz-controls"><button className="ghost-btn" disabled={qIndex===0} onClick={()=>setQIndex(i=>i-1)}>قبلی</button><button className="primary-btn" disabled={answers[qIndex]===undefined||String(answers[qIndex]).trim()===''} onClick={()=>qIndex===quizQuestions.length-1?setFinished(true):setQIndex(i=>i+1)}>{qIndex===quizQuestions.length-1?'دیدن نتیجه':'سؤال بعدی'} <ChevronLeft size={17}/></button></div>
