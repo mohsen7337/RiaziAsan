@@ -152,7 +152,7 @@ return <div className="app-shell" dir="rtl">
 <header className="topbar">
    <button className="brand" onClick={()=>go('خانه')}><span className="brand-mark"><Calculator size={25}/><i>✦</i></span><span><b>ریاضی<span>آسان</span></b><small>دنیای شیرین یادگیری ریاضی</small></span></button>
    <div className="header-actions"><button className="profile-btn" onClick={()=>go('پیشرفت من')}><span className="avatar">ب</span><span>پیشرفت من</span></button></div>
-   <button className="creator-logo" onClick={()=>go('درباره من')} aria-label="باران عبدی"><img className="creator-logo-image" src={import.meta.env.BASE_URL + 'logo.png'} alt="باران عبدی | Baran Abdi"/></button>
+   <button className="creator-logo" onClick={()=>go('درباره من')} aria-label="باران عبدی"><img className="creator-logo-image" src={import.meta.env.BASE_URL + 'loogoo.png'} alt="باران عبدی | Baran Abdi"/></button>
   </header>
   <nav className="floating-nav" aria-label="ناوبری اصلی">{navItems.map(([n,I])=><button type="button" role="link" key={n} className={page===n?'active':''} onClick={()=>go(n)} aria-label={n}><I size={17}/>{n!=='خانه'&&<span>{n}</span>}</button>)}</nav>
   <main>
@@ -210,7 +210,7 @@ return <div className="app-shell" dir="rtl">
    
    <section className="progress-strip"><div><Award/><span><b>پیشرفت تو ذخیره می‌شود</b><small>{done.length.toLocaleString('fa-IR')} فعالیت تکمیل‌شده روی این دستگاه</small></span></div><div className="progress-bar"><i style={{width:Math.min(100,done.length*8)+'%'}}/></div></section>
   </main>
-<footer><div className="footer-brand"><img className="footer-logo-image" src={`${import.meta.env.BASE_URL}logo.png`} alt="باران عبدی | Baran Abdi"/><b>ریاضی آسان</b></div><span className="designer-credit">طراح: <strong>باران عبدی</strong></span><small>ساخته‌شده برای لذت بردن از یادگیری ریاضی ✦</small></footer>
+<footer><div className="footer-brand"><img className="footer-logo-image" src={`${import.meta.env.BASE_URL}loogoo.png`} alt="باران عبدی | Baran Abdi"/><b>ریاضی آسان</b></div><span className="designer-credit">طراح: <strong>باران عبدی</strong></span><small>ساخته‌شده برای لذت بردن از یادگیری ریاضی ✦</small></footer>
 {toast&&<div className="toast"><CheckCircle2 size={17}/>{toast}</div>}
  </div>
 }
