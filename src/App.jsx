@@ -59,7 +59,7 @@ const buildGradeGames=(grade)=>{
 };
 
 function App(){
- const [page,setPage]=useState('خانه'),[grade,setGrade]=useState(null),[track,setTrack]=useState(''),[chapter,setChapter]=useState(null),[query,setQuery]=useState(''),[mobile,setMobile]=useState(false),[toast,setToast]=useState('')
+ const [page,setPage]=useState('خانه'),[grade,setGrade]=useState(null),[track,setTrack]=useState(''),[chapter,setChapter]=useState(null),[query,setQuery]=useState(''),[toast,setToast]=useState('')
  const [done,setDone]=useState(()=>{try{return JSON.parse(localStorage.getItem('riazi-done')||'[]')}catch{return []}})
  const [quizHistory,setQuizHistory]=useState(()=>{try{return JSON.parse(localStorage.getItem('riazi-quiz-history')||'[]')}catch{return []}})
  const [qIndex,setQIndex]=useState(0),[answers,setAnswers]=useState({}),[finished,setFinished]=useState(false),[quizQuestions,setQuizQuestions]=useState([]),[quizGrade,setQuizGrade]=useState('7'),[quizChapter,setQuizChapter]=useState('1'),[quizTrack,setQuizTrack]=useState('general'),[quizMode,setQuizMode]=useState('choice'),[quizLoading,setQuizLoading]=useState(false),[quizIsSample,setQuizIsSample]=useState(false)
@@ -148,13 +148,15 @@ function App(){
  const dailyFactCard=<div className="reference-tip page-shared-tip"><div className="reference-tip-title"><Lightbulb size={24}/> {dailyFact.title}</div><div className="reference-tip-number">✦</div><b>{dailyFact.text}</b><p>یک نکتهٔ کوتاه برای یادگیری بهتر ریاضی.</p><small>هر بار یک کشف تازه برای ذهن کنجکاو ✨</small></div>
 return <div className="app-shell" dir="rtl">
   <div className="ambient ambient-one"/><div className="ambient ambient-two"/>
+  <div className="site-sticky-header">
   <header className="topbar">
    <button className="brand" onClick={()=>go('خانه')}><span className="brand-mark"><Calculator size={25}/><i>✦</i></span><span><b>ریاضی<span>آسان</span></b><small>دنیای شیرین یادگیری ریاضی</small></span></button>
    <nav className="desktop-nav" aria-label="ناوبری اصلی">{primaryNavItems.map(([n,I])=><button key={n} className={'nav-link '+(page===n?'active':'')} onClick={()=>go(n)}><I size={16}/><span>{n}</span></button>)}</nav>
-   <div className="header-actions"><button className="profile-btn" onClick={()=>go('پیشرفت من')}><span className="avatar">ب</span><span>پیشرفت من</span></button><button className="menu-btn" onClick={()=>setMobile(!mobile)} aria-label="منو">{mobile?<X/>:<Menu/>}</button></div>
+   <div className="header-actions"><button className="profile-btn" onClick={()=>go('پیشرفت من')}><span className="avatar">ب</span><span>پیشرفت من</span></button></div>
    <button className="creator-logo" onClick={()=>go('درباره من')} aria-label="باران عبدی"><img className="creator-logo-image" src={`${import.meta.env.BASE_URL}logo.png`} alt="باران عبدی | Baran Abdi"/></button>
-   {mobile&&<div className="mobile-menu" role="menu">{navItems.map(([n,I])=><button type="button" role="menuitem" key={n} className={page===n?'active':''} onClick={()=>go(n)}><I size={18}/><span>{n}</span></button>)}</div>}
   </header>
+  <nav className="mobile-menu" aria-label="ناوبری اصلی">{navItems.map(([n,I])=><button type="button" role="link" key={n} className={page===n?'active':''} onClick={()=>go(n)}><I size={17}/><span>{n}</span></button>)}</nav>
+  </div>
   <main>
    {page!=='خانه'&&<div className="page-home-return"><button className="home-return-btn" onClick={()=>go('خانه')}><Home size={17}/> بازگشت به صفحه اصلی</button></div>}
    {!(page==='خانه'&&!grade)&&dailyFactCard}
