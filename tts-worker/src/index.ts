@@ -23,13 +23,14 @@ function allowTtsRequest(request: Request) {
 }
 
 async function routeRequest(request: Request) {
-  const { pathname } = new URL(request.url);
+  const rawPath = new URL(request.url).pathname;
+  const pathname = rawPath.replace(/\\/+$/, "") || "/";
 
   if (request.method === "OPTIONS") {
     return noContent();
   }
 
-  if (pathname === "/health") {
+  if (pathname === "/health" || pathname.endsWith("/health")) {
     if (request.method !== "GET") {
       return errorResponse(405, "METHOD_NOT_ALLOWED", "method not allowed");
     }
@@ -37,7 +38,7 @@ async function routeRequest(request: Request) {
     return handleHealth();
   }
 
-  if (pathname === "/health/tts") {
+  if (pathname === "/health/tts" || pathname.endsWith("/health/tts")) {
     if (request.method !== "GET") {
       return errorResponse(405, "METHOD_NOT_ALLOWED", "method not allowed");
     }
@@ -45,7 +46,7 @@ async function routeRequest(request: Request) {
     return handleTtsHealth(request);
   }
 
-  if (pathname === "/voices") {
+  if (pathname === "/voices" || pathname.endsWith("/voices")) {
     if (request.method !== "GET") {
       return errorResponse(405, "METHOD_NOT_ALLOWED", "method not allowed");
     }
@@ -53,7 +54,7 @@ async function routeRequest(request: Request) {
     return handleVoices();
   }
 
-  if (pathname === "/tts") {
+  if (pathname === "/tts" || pathname.endsWith("/tts")) {
     if (request.method !== "POST") {
       return errorResponse(405, "METHOD_NOT_ALLOWED", "method not allowed");
     }
