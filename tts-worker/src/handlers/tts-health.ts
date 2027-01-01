@@ -60,9 +60,16 @@ async function runProbe(
     ]);
     result.status = response.status;
     result.contentType = response.headers.get("content-type") ?? "";
-    result.bytes = (
-      await Promise.race([response.arrayBuffer(), timeout])
-    ).byteLength;
+    const responseBytes = await Promise.race([response.clone().arrayBuffer(), timeout]);
+    result.bytes = responseBytes.byteLength;
+    if (!response.ok) {
+      try {
+        const payload = JSON.parse(new TextDecoder().decode(responseBytes));
+        result.error = payload?.error?.message || payload?.error || `upstream returned HTTP ${response.status}`;
+      } catch {
+        result.error = `upstream returned HTTP ${response.status}`;
+      }
+    }
     result.ok =
       result.status === 200 &&
       result.contentType.startsWith("audio/mpeg") &&
