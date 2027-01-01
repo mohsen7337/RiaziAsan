@@ -143,3 +143,120 @@ footer>.designer-credit strong{color:#ff79b5;font-size:14px;text-shadow:0 0 16px
 .audio-play-btn{justify-self:start;border:1px solid rgba(126,240,218,.55);border-radius:999px;padding:9px 18px;background:linear-gradient(110deg,#20a99e,#3979c8);color:#fff;font:inherit;font-weight:800;cursor:pointer;box-shadow:0 6px 16px rgba(24,167,157,.2);transition:transform .2s,filter .2s}
 .audio-play-btn:hover{transform:translateY(-2px);filter:brightness(1.1)}
 .audio-play-btn:focus-visible{outline:3px solid rgba(140,233,223,.45);outline-offset:3px}
+
+
+/* Neon Persian dashboard theme: screenshot-inspired live interface */
+:root{--neon-cyan:#35e6ff;--neon-purple:#9b4dff;--neon-gold:#ffd84a;--deep-blue:#030d35}
+body{background:#030b2c}
+.app-shell{padding-bottom:128px;background:radial-gradient(ellipse at 50% 28%,#103d9b 0%,#071c58 42%,#030927 100%);isolation:isolate}
+.app-shell:before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.2;background-image:radial-gradient(#8deaff 1px,transparent 1px);background-size:34px 34px;mask-image:linear-gradient(to bottom,black,transparent 75%)}
+.topbar{height:104px;border-bottom:1px solid #22caff70;gap:18px}
+.brand{gap:12px}
+.brand-mark{width:54px;height:54px;border-radius:17px;background:linear-gradient(145deg,#fbd44b,#f28a24 48%,#6c38ec 50%,#08c7ed);border:2px solid #ffe98c;box-shadow:0 0 22px #21caff80,0 7px 0 #10134a,inset 0 2px 5px #fff9}
+.brand b{font-size:24px;color:#ffdb47;text-shadow:0 3px 0 #9a4c00,0 0 20px #ffb00088}
+.brand b span{color:#fff;text-shadow:0 2px 0 #2354aa}
+.brand small{font-size:11px;color:#d6edff}
+.desktop-nav{display:none}
+.header-actions{gap:10px}
+.profile-btn{border-radius:16px;background:linear-gradient(145deg,#4321a5,#171d71);border:1px solid #a66aff;box-shadow:0 0 18px #874dff66;padding:9px 15px;font-weight:800}
+.avatar{background:linear-gradient(145deg,#ffe56b,#ff9d22);color:#34206f}
+.creator-logo{display:flex;align-items:center;gap:10px;border:0;background:transparent;color:#fff;text-align:right;padding:0;cursor:pointer}
+.creator-mark{position:relative;display:grid;place-items:center;width:55px;height:55px;border-radius:16px;background:linear-gradient(145deg,#1e45ad,#7129cf 52%,#03bde4);border:2px solid #b9a0ff;color:#ffdf45;font-size:24px;font-weight:1000;font-style:italic;text-shadow:0 3px 0 #37157e,0 0 15px #fff;box-shadow:0 0 20px #884dff,0 6px 0 #07103c}
+.creator-mark small{position:absolute;top:-12px;left:-5px;font-size:19px;color:#ffdf55}
+.creator-logo b,.creator-logo span small{display:block}
+.creator-logo b{font-size:17px;text-shadow:0 2px 0 #18245b}
+.creator-logo span small{font-size:11px;color:#ffda4e;font-weight:900;direction:ltr;text-align:right}
+.hero{position:relative;grid-template-columns:1fr 1fr;gap:20px;padding:58px 1% 38px;min-height:510px}
+.hero:after{content:"";position:absolute;inset:12px -18px 0;border-radius:38px;pointer-events:none;background:linear-gradient(120deg,#073a9c00,#136dff17,#6500ff12);z-index:-1}
+.hero-copy{position:relative;z-index:2}
+.hero .eyebrow{padding:8px 14px;border:1px solid #35dfff77;border-radius:999px;background:#092f78;color:#9af5ff;box-shadow:0 0 18px #12cfff44}
+.hero h1{font-size:clamp(48px,5.7vw,78px);line-height:1.25;color:#ffdb39;text-shadow:0 4px 0 #9c4d00,0 8px 0 #562b14,0 0 28px #ffb80088;letter-spacing:-1.5px}
+.hero h1 span{color:#ffed79;text-shadow:0 4px 0 #a24d00,0 0 30px #ffd52a99}
+.hero-copy>p{color:#eef5ff;font-size:16px;text-shadow:0 2px 7px #00113c;line-height:2}
+.hero-art{height:410px;isolation:isolate}
+.hero-art:before{content:"";position:absolute;inset:-24px -12px -10px;border-radius:30px;background-image:linear-gradient(90deg,#061b4a00 58%,#061b4a22),url("https://raw.githubusercontent.com/mohsen7337/RiaziAsan/main/Neon%20Persian%20Math%20Learning%20Dashboard-2.png");background-size:cover,520% auto;background-position:center,0% 43%;background-repeat:no-repeat;filter:drop-shadow(0 18px 30px #0008);mask-image:radial-gradient(ellipse at 35% 48%,black 45%,transparent 78%);z-index:-1}
+.hero-art .math-card{background:linear-gradient(145deg,#122d75eF,#341278eF);border:2px solid #32ddff;box-shadow:0 0 28px #00cfff66,0 24px 65px #0009,inset 0 2px 0 #fff6;transform:rotate(-4deg) translateX(-12px)}
+.hero-art .math-symbol{color:#ffdf4e;text-shadow:0 0 25px #ffd23f}
+.hero-art .float-chip{background:linear-gradient(135deg,#5620b8,#0d68a7);border:1px solid #a8eaff;box-shadow:0 0 18px #7d47ff88;color:white}
+.hero-art .orbit-a{border:2px solid #19dfff66;box-shadow:0 0 18px #00dfff44}
+.hero-art .orbit-b{border-color:#b45bff77}
+.quick-stats{gap:16px;padding:15px 0 38px}
+.quick-stats>div{background:linear-gradient(145deg,#0a3a8c,#15125b);border:1px solid #27d8ff77;border-radius:19px;box-shadow:0 9px 0 #050c35,0 0 20px #168eff33,inset 0 1px 0 #ffffff44}
+.stat-icon{border:1px solid #ffffff44}
+.content-section,.page-section,.grade-detail,.lesson-page{position:relative}
+.section-title h2,.section-heading h2{color:#ffdc4d;text-shadow:0 3px 0 #854600,0 0 20px #ffbe3e66}
+.section-title p,.section-heading p{color:#d6e9ff}
+.search-box{background:linear-gradient(100deg,#fff,#e9edff);border:3px solid #c6a7ff;border-radius:999px;box-shadow:0 0 20px #9a4dff66,0 5px 0 #4c238e;max-width:620px}
+.search-box input{color:#25245d;font-weight:700}
+.search-box input::placeholder{color:#7776a9}
+.grade-card,.feature-card,.chapter-card,.game-grade-card,.game-choice-card{border:2px solid #66ddff88!important;border-radius:23px!important;background:linear-gradient(145deg,#173fa1,#4221a1 58%,#082e72)!important;box-shadow:0 8px 0 #081344,0 0 24px #4a4bff44,inset 0 2px 0 #ffffff55!important}
+.grade-card:hover,.feature-card:hover,.chapter-card:hover,.game-grade-card:hover,.game-choice-card:hover{border-color:#ffe35b!important;box-shadow:0 11px 0 #081344,0 0 28px #ffb82f77!important;transform:translateY(-4px)}
+.grade-number{border:1px solid #fff8;box-shadow:0 4px 0 #111b55}
+.feature-icon{box-shadow:0 5px 0 #11184e,0 0 15px currentColor}
+.daily-tip{border:2px solid #bd7aff;background:linear-gradient(120deg,#4711a9,#101f78 65%,#063d8a);border-radius:24px;box-shadow:0 8px 0 #160c56,0 0 28px #9e45ff55;padding:22px 25px;margin:8px 0 48px}
+.daily-tip .tip-icon{background:linear-gradient(145deg,#fff06c,#ff9d1d);color:#8d3ec2;border:2px solid #fff1a8;box-shadow:0 0 18px #ffe35b}
+.daily-tip span:not(.tip-decoration){font-size:14px;color:#ffdf54;font-weight:1000}
+.daily-tip b{font-size:15px;color:#fff;line-height:2}
+.daily-tip .tip-grade-note{display:block;color:#a8eaff;font-size:11px;margin-top:5px}
+.daily-tip .tip-decoration{color:#fff2}
+.page-home-return{padding-top:20px}
+.home-return-btn{background:linear-gradient(135deg,#4520b2,#076eae);border:1px solid #5ceaff;box-shadow:0 0 18px #286aff66}
+.quiz-card,.game-card,.chat-card,.lesson-card,.game-play-card,.track-picker{background:linear-gradient(145deg,#0b2c70,#21105d 65%,#073e69);border:1px solid #55dfff88;box-shadow:0 12px 0 #050c35,0 0 25px #4d40c855}
+.quiz-select,.lesson-voice-settings select,.chat-compose input{background:#091e53;color:#fff;border:1px solid #45dfff88}
+.quiz-options button,.match-column button,.game-answer-options button,.practice-options button{background:linear-gradient(145deg,#173b87,#3a1c86);border:1px solid #6adfff;color:#fff;border-radius:14px}
+.quiz-options button.picked,.match-column button.selected{background:linear-gradient(120deg,#6a20d6,#087cba);border-color:#ffe45b}
+.lesson-card h3,.quiz-card h3,.game-play-title h3{color:#ffdc5a}
+.lesson-label{background:#0c9ebd33;color:#9ffaff;border:1px solid #4de7ff66}
+.example-box{background:linear-gradient(120deg,#53300d66,#271b5c);border:1px solid #ffd65c88}
+.progress-strip{background:linear-gradient(120deg,#0d337c,#321078);border:1px solid #5ddfff88;box-shadow:0 7px 0 #050c35}
+footer{border-top:1px solid #30dfff88;color:#cde7ff;padding-bottom:34px}
+footer .brand-mark{background:linear-gradient(135deg,#ffe35c,#8d42ff,#00c9ee)}
+footer>.designer-credit strong{color:#ffe35b}
+.site-bottom-nav{position:fixed;z-index:30;left:50%;bottom:13px;transform:translateX(-50%);width:min(1160px,calc(100% - 36px));display:grid;grid-template-columns:repeat(5,1fr);gap:4px;padding:8px 10px;border:2px solid #6852ff;border-radius:28px;background:linear-gradient(110deg,#080e3df2,#12105af5 55%,#071e50f2);box-shadow:0 0 28px #632cff88,0 8px 0 #050a2c, inset 0 1px 0 #ffffff55;backdrop-filter:blur(18px)}
+.site-bottom-nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:62px;border:1px solid transparent;border-radius:20px;background:transparent;color:#dce8ff;font-size:11px;font-weight:900}
+.site-bottom-nav button svg{width:22px;height:22px;stroke-width:2.6}
+.site-bottom-nav button.selected{background:linear-gradient(145deg,#5518d5,#087bbd);border-color:#44e6ff;box-shadow:0 0 18px #a04cff88;color:#fff}
+.site-bottom-nav button.selected svg{color:#52f4ff;filter:drop-shadow(0 0 5px #00cfff)}
+.about-floating-btn{display:none!important}
+.mobile-bottom{z-index:35}
+.toast{bottom:100px}
+@media(max-width:850px){.topbar{height:90px}.creator-logo b{font-size:14px}.creator-mark{width:47px;height:47px}.hero{min-height:450px}.hero-art{height:350px}.hero-art:before{inset:-12px -10px 0}.feature-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:620px){
+ .app-shell{padding:0 14px 120px}
+ .topbar{height:78px;gap:6px}
+ .brand{gap:7px}
+ .brand-mark{width:42px;height:42px;border-radius:13px}
+ .brand b{font-size:18px}
+ .brand small{font-size:8px}
+ .creator-logo{gap:5px}
+ .creator-mark{width:39px;height:39px;border-radius:12px;font-size:18px}
+ .creator-logo b{font-size:11px}
+ .creator-logo span small{font-size:8px}
+ .header-actions{gap:3px}
+ .profile-btn{padding:5px 7px;font-size:0}
+ .avatar{width:28px;height:28px}
+ .menu-btn{width:32px;height:32px}
+ .hero{padding:30px 2% 20px;gap:0;min-height:0}
+ .hero h1{font-size:46px}
+ .hero-copy>p{font-size:12px}
+ .hero-art{height:245px;margin:0}
+ .hero-art:before{inset:-4px -8px 0;background-size:cover,520% auto;background-position:center,0% 43%}
+ .hero-art .math-card{width:210px;height:190px;transform:scale(.82) rotate(-4deg)}
+ .hero-art .math-symbol{font-size:58px}
+ .hero-art .float-chip{padding:7px 9px;font-size:9px}
+ .quick-stats{gap:7px;padding:8px 0 26px}
+ .quick-stats>div{padding:11px 5px;min-width:0}
+ .quick-stats b{font-size:9px}
+ .quick-stats small{font-size:8px}
+ .grade-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .grade-card{min-width:0}
+ .daily-tip{padding:14px;margin-bottom:28px}
+ .daily-tip b{font-size:11px}
+ .daily-tip span:not(.tip-decoration){font-size:11px}
+ .site-bottom-nav{width:calc(100% - 18px);bottom:calc(7px + env(safe-area-inset-bottom));padding:5px;border-radius:21px;gap:2px}
+ .site-bottom-nav button{min-height:55px;font-size:9px;border-radius:15px}
+ .site-bottom-nav button svg{width:19px;height:19px}
+ .toast{bottom:88px}
+ footer{padding-bottom:24px}
+}
+@media(max-width:370px){.creator-logo span:not(.creator-mark){display:none}.hero h1{font-size:40px}.site-bottom-nav button{font-size:8px}}
