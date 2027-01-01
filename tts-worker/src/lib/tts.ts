@@ -180,7 +180,7 @@ function buildPersianSentenceMarkup(input: string) {
       flush("300ms");
     } else if (char === "،" || char === ",") {
       flush("170ms");
-    } else if ((char === "." || char === "。") && !( /\\d/.test(text[i - 1] || "") && /\\d/.test(text[i + 1] || "") )) {
+    } else if ((char === "." || char === "。") && !( /\d/.test(text[i - 1] || "") && /\d/.test(text[i + 1] || "") )) {
       flush("360ms");
     } else if (char === "…") {
       flush("520ms");
@@ -192,7 +192,7 @@ function buildPersianSentenceMarkup(input: string) {
 }
 
 function buildSsmlMessage(requestId: string, voice: string, text: string, style: "friendly" | "formal" = "friendly") {
-  const locale = /\\(([^,]+),/.exec(voice)?.[1] ?? voice.split("-").slice(0, 2).join("-");
+  const locale = /\(([^,]+),/.exec(voice)?.[1] ?? voice.split("-").slice(0, 2).join("-");
   const rate = style === "formal" ? "-3%" : "+10%";
   const pitch = style === "formal" ? "0Hz" : "+3Hz";
   const sentenceMarkup = buildPersianSentenceMarkup(text);
