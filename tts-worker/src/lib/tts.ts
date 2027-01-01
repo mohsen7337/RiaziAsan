@@ -153,7 +153,7 @@ function buildSpeechConfigMessage() {
 }
 
 function buildSsmlMessage(requestId: string, voice: string, text: string, style: "friendly" | "formal" = "friendly") {
-  const locale = voice.split("-").slice(0, 2).join("-");
+  const locale = /\(([^,]+),/.exec(voice)?.[1] ?? voice.split("-").slice(0, 2).join("-");
   const rate = style === "formal" ? "-5%" : "+8%";
   const pitch = style === "formal" ? "-1Hz" : "+2Hz";
   const ssml =
