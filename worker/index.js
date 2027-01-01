@@ -24,31 +24,46 @@ function allowedRequest(request) {
   return record.count <= 8;
 }
 
-function extractText(result) {
-  if (typeof result === "string") {
-    const value = result.trim();
-    if ((value.startsWith("{") && value.endsWith("}")) || (value.startsWith("[") && value.endsWith("]"))) {
-      try { return extractText(JSON.parse(value)); } catch {}
+function extractText(value, depth = 0) {
+  if (depth > 7 || value == null) return "";
+  if (typeof value === "string") {
+    const text = value.trim();
+    if ((text.startsWith("{") && text.endsWith("}")) || (text.startsWith("[") && text.endsWith("]"))) {
+      try { return extractText(JSON.parse(text), depth + 1) || value; } catch {}
     }
-    return result;
+    return value;
   }
-  if (!result || typeof result !== "object") return String(result ?? "");
-  const direct = result.response ?? result.answer ?? result.output_text ?? result.description ?? result.text;
-  if (typeof direct === "string" && direct.trim()) return direct.trim();
-  const message = result.choices?.[0]?.message ?? result.choices?.[0]?.delta;
-  if (typeof message?.content === "string" && message.content.trim()) return message.content.trim();
-  if (Array.isArray(message?.content)) {
-    const parts = message.content.map(part => typeof part === "string" ? part : part?.text).filter(Boolean);
-    if (parts.length) return parts.join("\n").trim();
+  if (Array.isArray(value)) {
+    return value.map(item => extractText(item, depth + 1)).filter(Boolean).join("\n").trim();
   }
-  if (Array.isArray(result.content)) {
-    const parts = result.content.map(part => typeof part === "string" ? part : part?.text).filter(Boolean);
-    if (parts.length) return parts.join("\n").trim();
+  if (typeof value !== "object") return "";
+  const orderedKeys = [
+    "response", "answer", "output_text", "generated_text", "completion",
+    "text", "content", "reasoning_content", "reasoning", "result", "data", "output"
+  ];
+  for (const key of orderedKeys) {
+    const item = value[key];
+    if (typeof item === "string" && item.trim()) return item.trim();
+    if (item && typeof item === "object") {
+      const nested = extractText(item, depth + 1);
+      if (nested) return nested;
+    }
   }
-  if (typeof result.result === "string") return extractText(result.result);
+  const message = value.choices?.[0]?.message ?? value.choices?.[0]?.delta;
+  if (message) {
+    const nested = extractText(message, depth + 1);
+    if (nested) return nested;
+  }
+  if (Array.isArray(value.choices)) {
+    const nested = extractText(value.choices, depth + 1);
+    if (nested) return nested;
+  }
+  if (Array.isArray(value.content)) {
+    const nested = extractText(value.content, depth + 1);
+    if (nested) return nested;
+  }
   return "";
 }
-
 function cleanTutorAnswer(value) {
   return String(value ?? "")
     .replace(/```[a-z]*\n?/gi, "").replace(/```/g, "")
@@ -79,10 +94,12 @@ async function answerWithModels(env, messages) {
     try {
       const result = await env.AI.run(model, { messages, max_tokens: 1200, temperature: 0.2 });
       const answer = extractText(result);
-      if (answer.trim() && answerQuality(answer) > 0) {
+      const quality = answerQuality(answer);
+      if (answer.trim() && quality > 0) {
         return { answer: cleanTutorAnswer(answer), model, fallback, modelsResponded: 1 };
       }
-      failures.push(model + ": پاسخ خالی یا نامعتبر");
+      console.error("Workers AI returned an unusable response", model, { resultType: typeof result, resultKeys: result && typeof result === "object" ? Object.keys(result) : [], answerLength: answer.length, answerQuality: quality });
+      failures.push(model + ": پاسخ خالی یا نامعتبر (طول " + answer.length + "، امتیاز " + quality + ")");
     } catch (error) {
       const detail = String(error?.message || error || "خطای نامشخص").slice(0, 220);
       failures.push(model + ": " + detail);
