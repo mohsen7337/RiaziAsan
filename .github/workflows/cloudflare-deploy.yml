@@ -26,6 +26,8 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
       - name: Verify Persian TTS voices and real audio synthesis
+        # TTS upstream probes are diagnostic only; they must never block the main app/API deployment.
+        continue-on-error: true
         run: |
           curl --fail --silent --show-error https://riaziasan-tts.drpanda-joon.workers.dev/health
           echo
