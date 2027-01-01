@@ -2,7 +2,6 @@ name = "riaziasan"
 main = "worker/index.js"
 compatibility_date = "2026-12-31"
 workers_dev = true
-routes = [{ pattern = "api.neshanchi.ir", custom_domain = true, zone_name = "neshanchi.ir" }]
 
 [assets]
 directory = "./dist"
