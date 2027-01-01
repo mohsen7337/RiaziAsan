@@ -1,4 +1,4 @@
-const PRIMARY_MODEL = "@cf/qwen/qwen3.8-27b";
+const PRIMARY_MODEL = "@cf/zai-org/glm-4.7-flash";
 const FALLBACK_MODEL = "@cf/google/gemma-4-26b-a4b-it";
 const VISION_MODEL = "@cf/moondream/moondream3.1-9B-A2B";
 const hits = new Map();
@@ -74,21 +74,22 @@ function answerQuality(answer) {
 }
 
 async function answerWithModels(env, messages) {
-  try {
-    const primaryResult = await env.AI.run(PRIMARY_MODEL, { messages, max_tokens: 1400, temperature: 0.2 });
-    const primaryAnswer = extractText(primaryResult);
-    if (primaryAnswer.trim() && answerQuality(primaryAnswer) > 0) {
-      return { answer: cleanTutorAnswer(primaryAnswer), model: PRIMARY_MODEL, fallback: false, modelsResponded: 1 };
+  const failures = [];
+  for (const [model, fallback] of [[PRIMARY_MODEL, false], [FALLBACK_MODEL, true]]) {
+    try {
+      const result = await env.AI.run(model, { messages, max_tokens: 1200, temperature: 0.2 });
+      const answer = extractText(result);
+      if (answer.trim() && answerQuality(answer) > 0) {
+        return { answer: cleanTutorAnswer(answer), model, fallback, modelsResponded: 1 };
+      }
+      failures.push(model + ": پاسخ خالی یا نامعتبر");
+    } catch (error) {
+      const detail = String(error?.message || error || "خطای نامشخص").slice(0, 220);
+      failures.push(model + ": " + detail);
+      console.error("Workers AI model failed", model, detail);
     }
-  } catch {}
-  try {
-    const fallbackResult = await env.AI.run(FALLBACK_MODEL, { messages, max_tokens: 1400, temperature: 0.2 });
-    const fallbackAnswer = extractText(fallbackResult);
-    if (fallbackAnswer.trim() && answerQuality(fallbackAnswer) > 0) {
-      return { answer: cleanTutorAnswer(fallbackAnswer), model: FALLBACK_MODEL, fallback: true, modelsResponded: 1 };
-    }
-  } catch {}
-  throw new Error("معلم هوشمند موقتاً پاسخ نمی‌دهد. مدل اصلی و مدل پشتیبان در دسترس نبودند؛ کمی بعد دوباره تلاش کن.");
+  }
+  throw new Error("مدل‌های معلم هوشمند پاسخ ندادند. جزئیات: " + failures.join(" | "));
 }
 
 export default {
@@ -239,11 +240,13 @@ export default {
         const result = await answerWithModels(env, messages);
         return withCors(json({ ok: true, answer: result.answer, model: result.model, fallback: result.fallback, modelsResponded: result.modelsResponded, imageProcessed: Boolean(imageData) }), request);
       } catch (error) {
+        console.error("AI tutor request failed", error);
         return withCors(json({ error: error.message || "سرویس هوش مصنوعی موقتاً در دسترس نیست." }, 503), request);
       }
     }
     if (url.pathname.startsWith("/api/")) return withCors(json({ error: "مسیر API پیدا نشد." }, 404), request);
-    return env.ASSETS.fetch(request);
+    const assetRequest = url.pathname === "/" ? new Request(new URL("/index.html", request.url), request) : request;
+    return env.ASSETS.fetch(assetRequest);
   }
 };
 

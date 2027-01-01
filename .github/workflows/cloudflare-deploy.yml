@@ -39,6 +39,15 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      - name: Verify AI health and run a real Persian tutor inference
+        run: |
+          set -euo pipefail
+          HEALTH=$(curl --silent --show-error --retry 5 --retry-all-errors --retry-delay 3 https://riaziasan.drpanda-joon.workers.dev/api/health)
+          echo "AI health: $HEALTH"
+          node -e 'const x=JSON.parse(process.argv[1]); if(!x.ok || !x.connected) process.exit(1)' "$HEALTH"
+          RESULT=$(curl --silent --show-error --max-time 90 -H 'content-type: application/json' -X POST https://riaziasan.drpanda-joon.workers.dev/api/ai --data '{"message":"به زبان فارسی توضیح بده چرا ۲ به علاوه ۲ برابر ۴ می‌شود و راه‌حل را در چند جمله بنویس."}')
+          echo "AI inference result: $RESULT"
+          node -e 'const x=JSON.parse(process.argv[1]); if(!x.ok || typeof x.answer!=="string" || x.answer.length<25) process.exit(1); console.log("AI inference passed using model:",x.model)' "$RESULT"
       - name: Verify public app homepage and built assets
         run: |
           set -euo pipefail
