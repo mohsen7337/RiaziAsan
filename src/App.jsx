@@ -3,6 +3,7 @@ import { BookOpen, BrainCircuit, Calculator, Gamepad2, GraduationCap, Search, Sp
 import { askMathTeacher } from './lib/aiClient'
 import { synthesizePersianAudio } from './lib/persianTts'
 import { getLesson, getCurriculum } from './data/lessonCatalog'
+import { mathFacts } from './data/mathFacts'
 
 const cleanTutorText = value => String(value ?? '')
   .replace(/```[a-z]*\n?/gi, '').replace(/```/g, '')
@@ -143,6 +144,7 @@ function App(){
  const gameCorrectCount=activeGame?activeGame.questions.filter((q,i)=>String(gameResponses[i]??'')===String(q.answer)).length:0
  const lessonKey=(g,c)=>g.n+'-'+c
  const navItems=[['خانه',Home],['پایه‌ها',GraduationCap],['آزمون',Target],['بازی‌ها',Gamepad2],['معلم هوشمند',BrainCircuit]]
+ const dailyFact=mathFacts[(new Date().getDate()+(grade?.n||7)*17+page.length*3)%mathFacts.length]
 return <div className="app-shell" dir="rtl">
   <div className="ambient ambient-one"/><div className="ambient ambient-two"/>
   <header className="topbar">
@@ -157,7 +159,7 @@ return <div className="app-shell" dir="rtl">
    {page==='خانه'&&!grade&&<>
     <section className="reference-home">
      <div className="reference-hero">
-      <div className="reference-tip"><div className="reference-tip-title"><Lightbulb size={24}/> نکتهٔ جالب امروز</div><div className="reference-tip-number">۷</div><b>می‌دانستی عدد ۷ عددی اول است؟</b><p>عدد اول فقط دو شمارندهٔ مثبت دارد: ۱ و خودش. پس ۷ فقط بر ۱ و ۷ بخش‌پذیر است.</p><small>هر روز یک کشف تازه برای ذهن کنجکاو ✨</small></div>
+      <div className="reference-tip"><div className="reference-tip-title"><Lightbulb size={24}/> {dailyFact.title}</div><div className="reference-tip-number">✦</div><b>{dailyFact.text}</b><p>یک نکتهٔ کوتاه برای یادگیری بهتر ریاضی.</p><small>هر روز یک کشف تازه برای ذهن کنجکاو ✨</small></div>
       <div className="reference-title"><span className="reference-eyebrow"><Sparkles size={16}/> دنیای شیرین یادگیری ریاضی</span><h1>ریاضی آسان</h1><h2>ریاضی را <em>آسان</em> یاد بگیر!</h2><p>هر روز یک قدم به نابغه شدن نزدیک‌تر شو.</p><div className="reference-title-line"></div></div>
       <div className="reference-character" role="img" aria-label="تصویر دانش‌آموز ریاضی از تصویر مرجع"></div>
      </div>
