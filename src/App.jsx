@@ -141,7 +141,8 @@ function App(){
  const chooseMatchAnswer=(answer)=>{if(matchPick===null)return;setGameResponses(v=>({...v,[matchPick]:answer}));setMatchPick(null)}
  const gameCorrectCount=activeGame?activeGame.questions.filter((q,i)=>String(gameResponses[i]??'')===String(q.answer)).length:0
  const lessonKey=(g,c)=>g.n+'-'+c
- const navItems=[['خانه',Home],['پایه‌ها',GraduationCap],['آزمون',Target],['بازی‌ها',Gamepad2],['معلم هوشمند',BrainCircuit]]
+ const primaryNavItems=[['خانه',Home],['پایه‌ها',GraduationCap],['آزمون',Target],['بازی‌ها',Gamepad2],['درباره من',MessageCircle]]
+ const navItems=[...primaryNavItems,['معلم هوشمند',BrainCircuit]]
  const [dailyFactIndex]=useState(()=>Math.floor(Math.random()*mathFacts.length))
  const dailyFact=mathFacts[dailyFactIndex]
  const dailyFactCard=<div className="reference-tip page-shared-tip"><div className="reference-tip-title"><Lightbulb size={24}/> {dailyFact.title}</div><div className="reference-tip-number">✦</div><b>{dailyFact.text}</b><p>یک نکتهٔ کوتاه برای یادگیری بهتر ریاضی.</p><small>هر بار یک کشف تازه برای ذهن کنجکاو ✨</small></div>
@@ -149,7 +150,7 @@ return <div className="app-shell" dir="rtl">
   <div className="ambient ambient-one"/><div className="ambient ambient-two"/>
   <header className="topbar">
    <button className="brand" onClick={()=>go('خانه')}><span className="brand-mark"><Calculator size={25}/><i>✦</i></span><span><b>ریاضی<span>آسان</span></b><small>دنیای شیرین یادگیری ریاضی</small></span></button>
-   <nav className="desktop-nav">{navItems.map(([n,I])=><button key={n} className={'nav-link '+(page===n?'active':'')} onClick={()=>go(n)}>{n}</button>)}</nav>
+   <nav className="desktop-nav" aria-label="ناوبری اصلی">{primaryNavItems.map(([n,I])=><button key={n} className={'nav-link '+(page===n?'active':'')} onClick={()=>go(n)}><I size={16}/><span>{n}</span></button>)}</nav>
    <div className="header-actions"><button className="profile-btn" onClick={()=>go('پیشرفت من')}><span className="avatar">ب</span><span>پیشرفت من</span></button><button className="menu-btn" onClick={()=>setMobile(!mobile)} aria-label="منو">{mobile?<X/>:<Menu/>}</button></div>
    <button className="creator-logo" onClick={()=>go('درباره من')} aria-label="باران عبدی"><img className="creator-logo-image" src={`${import.meta.env.BASE_URL}logo.png`} alt="باران عبدی | Baran Abdi"/></button>
   </header>
@@ -210,15 +211,7 @@ return <div className="app-shell" dir="rtl">
    <section className="progress-strip"><div><Award/><span><b>پیشرفت تو ذخیره می‌شود</b><small>{done.length.toLocaleString('fa-IR')} فعالیت تکمیل‌شده روی این دستگاه</small></span></div><div className="progress-bar"><i style={{width:Math.min(100,done.length*8)+'%'}}/></div></section>
   </main>
 <footer><div className="footer-brand"><img className="footer-logo-image" src={`${import.meta.env.BASE_URL}logo.png`} alt="باران عبدی | Baran Abdi"/><b>ریاضی آسان</b></div><span className="designer-credit">طراح: <strong>باران عبدی</strong></span><small>ساخته‌شده برای لذت بردن از یادگیری ریاضی ✦</small></footer>
-<nav className="site-bottom-nav" aria-label="ناوبری اصلی">
-   <button className={page==='خانه'?'selected':''} onClick={()=>go('خانه')}><Home/><span>خانه</span></button>
-   <button className={page==='پایه‌ها'?'selected':''} onClick={()=>go('پایه‌ها')}><BookOpen/><span>پایه‌ها</span></button>
-   <button className={page==='آزمون'?'selected':''} onClick={()=>go('آزمون')}><Target/><span>آزمون</span></button>
-   <button className={page==='بازی‌ها'?'selected':''} onClick={()=>go('بازی‌ها')}><Gamepad2/><span>بازی‌ها</span></button>
-   <button className={page==='درباره من'?'selected':''} onClick={()=>go('درباره من')}><MessageCircle/><span>درباره من</span></button>
-  </nav>
-   <div className="mobile-bottom">
-  {toast&&<div className="toast"><CheckCircle2 size={17}/>{toast}</div>}
+{toast&&<div className="toast"><CheckCircle2 size={17}/>{toast}</div>}
  </div>
  </div>
 }
