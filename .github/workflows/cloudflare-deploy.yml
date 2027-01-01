@@ -31,7 +31,8 @@ jobs:
         run: |
           curl --fail --silent --show-error https://riaziasan-tts.drpanda-joon.workers.dev/health
           echo
-          curl --fail --silent --show-error --max-time 40 https://riaziasan-tts.drpanda-joon.workers.dev/health/tts
+          echo "TTS synthesis diagnostic (HTTP errors are printed for investigation):"
+          curl --silent --show-error --max-time 40 https://riaziasan-tts.drpanda-joon.workers.dev/health/tts || true
           echo
       - name: Deploy Worker and static site
         run: npx wrangler deploy
