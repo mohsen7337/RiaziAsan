@@ -1,5 +1,5 @@
 export async function askMathTeacher({ message, imageData, grade, track, chapter, mode = "tutor", history = [] }) {
-  const response = await fetch("https://riaziasan.drpanda-joon.workers.dev/api/ai", {
+  const response = await fetch("https://api.neshanchi.ir/api/ai", {
     method: "POST",
     headers: { "content-type": "application/json" },
     body: JSON.stringify({ message, imageData, grade, track, chapter, mode, history })
