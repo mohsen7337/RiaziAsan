@@ -1,9 +1,8 @@
-const WORKER_ORIGIN = "https://riaziasan-api.pages.dev";
-
 export function apiUrl(path) {
+  // Keep AI and other API requests on the same origin as the app.
+  // This avoids cross-host connectivity and CORS issues in restricted networks.
   const normalized = path.startsWith("/") ? path : "/" + path;
-  if (typeof window !== "undefined" && window.location.hostname === "riaziasan-api.pages.dev") return normalized;
-  return WORKER_ORIGIN + normalized;
+  return normalized;
 }
 
 export async function askMathTeacher({ message, imageData, grade, track, chapter, mode = "tutor", history = [] }) {
