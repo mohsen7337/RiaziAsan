@@ -209,7 +209,7 @@ return <div className="app-shell" dir="rtl">
    
    <section className="progress-strip"><div><Award/><span><b>پیشرفت تو ذخیره می‌شود</b><small>{done.length.toLocaleString('fa-IR')} فعالیت تکمیل‌شده روی این دستگاه</small></span></div><div className="progress-bar"><i style={{width:Math.min(100,done.length*8)+'%'}}/></div></section>
   </main>
-<footer><div className="footer-brand"><img className="footer-logo-image" src="/logo.png" alt="باران عبدی | Baran Abdi"/><b>ریاضی آسان</b></div><span className="designer-credit">طراح: <strong>باران عبدی</strong></span><small>ساخته‌شده برای لذت بردن از یادگیری ریاضی ✦</small></footer>
+<footer><div className="footer-brand"><img className="footer-logo-image" src={`${import.meta.env.BASE_URL}logo.png`} alt="باران عبدی | Baran Abdi"/><b>ریاضی آسان</b></div><span className="designer-credit">طراح: <strong>باران عبدی</strong></span><small>ساخته‌شده برای لذت بردن از یادگیری ریاضی ✦</small></footer>
 <nav className="site-bottom-nav" aria-label="ناوبری اصلی">
    <button className={page==='خانه'?'selected':''} onClick={()=>go('خانه')}><Home/><span>خانه</span></button>
    <button className={page==='پایه‌ها'?'selected':''} onClick={()=>go('پایه‌ها')}><BookOpen/><span>پایه‌ها</span></button>

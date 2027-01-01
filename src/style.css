@@ -350,6 +350,6 @@ footer>.designer-credit strong{color:#ffe35b}
 @media(max-width:620px){.page-shared-tip{margin:12px auto 20px;padding:14px 12px;min-height:170px}.page-shared-tip .reference-tip-title{margin-bottom:9px}.page-shared-tip>b{font-size:12px;line-height:1.8}.page-shared-tip p{font-size:10px}.page-shared-tip small{font-size:9px}}
 
 /* Logo shared across every route; screen blend visually removes the dark source backdrop. */
-.creator-logo{min-width:0}.creator-logo-image{display:block;width:118px;height:78px;object-fit:contain;mix-blend-mode:screen;filter:drop-shadow(0 0 8px #258dff66)}.footer-logo-image{width:76px;height:51px;object-fit:contain;mix-blend-mode:screen;filter:drop-shadow(0 0 7px #258dff66)}
+.creator-logo{min-width:0}.creator-logo-image{display:block;width:118px;height:78px;object-fit:contain;mix-blend-mode:normal;filter:drop-shadow(0 0 8px #258dff66)}.footer-logo-image{width:76px;height:51px;object-fit:contain;mix-blend-mode:normal;filter:drop-shadow(0 0 7px #258dff66)}
 @media(max-width:850px){.creator-logo-image{width:94px;height:62px}}
 @media(max-width:620px){.creator-logo-image{width:76px;height:51px}.footer-logo-image{width:64px;height:43px}}
