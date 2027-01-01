@@ -99,42 +99,6 @@ export default {
       const connected = Boolean(env.AI && typeof env.AI.run === "function");
       return withCors(json({ ok: true, service: "riazi-asan-ai", connected, check: "binding-only" }), request);
     }
-    if (url.pathname === "/api/tts" && request.method === "POST") {
-      if (!allowedRequest(request)) return withCors(json({ error: "درخواست‌های زیادی فرستاده‌ای. یک دقیقه صبر کن و دوباره امتحان کن." }, 429), request);
-      if (!env.AZURE_SPEECH_KEY || !env.AZURE_SPEECH_REGION) {
-        return withCors(json({ error: "صدای طبیعی هنوز فعال نشده است؛ کلید و منطقهٔ سرویس گفتار باید در تنظیمات امن Worker ثبت شوند." }, 503), request);
-      }
-      let body;
-      try { body = await request.json(); } catch { return withCors(json({ error: "متن ارسالی معتبر نیست." }, 400), request); }
-      const text = String(body.text || "").trim().slice(0, 9000);
-      body.voice = body.voice === "male" ? "male" : "female";
-      body.style = body.style === "formal" ? "formal" : "friendly";
-      if (!text) return withCors(json({ error: "متنی برای خواندن ارسال نشده است." }, 400), request);
-      const xmlEscape = value => value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&apos;");
-      const ssml = `<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xmlns:mstts="http://www.w3.org/2001/mstts" xml:lang="fa-IR"><voice name="${body.voice === "male" ? "fa-IR-FaridNeural" : "fa-IR-Dilara:DragonLatestNeural"}"><prosody rate="${body.style === "formal" ? "-5%" : "+8%"}" pitch="${body.style === "formal" ? "-1%" : "+3%"}" volume="+5%">${xmlEscape(text)}</prosody></voice></speak>`;
-      const region = String(env.AZURE_SPEECH_REGION).trim().toLowerCase();
-      if (!/^[a-z0-9-]+$/.test(region)) return withCors(json({ error: "منطقهٔ سرویس گفتار درست تنظیم نشده است." }, 500), request);
-      try {
-        const speech = await fetch(`https://${region}.tts.speech.microsoft.com/cognitiveservices/v1`, {
-          method: "POST",
-          headers: {
-            "Ocp-Apim-Subscription-Key": env.AZURE_SPEECH_KEY,
-            "Content-Type": "application/ssml+xml",
-            "X-Microsoft-OutputFormat": "audio-24khz-48kbitrate-mono-mp3",
-            "User-Agent": "RiaziAsan"
-          },
-          body: ssml
-        });
-        if (!speech.ok) {
-          const detail = await speech.text().catch(() => "");
-          console.error("Azure TTS failed", speech.status, detail.slice(0, 300));
-          return withCors(json({ error: speech.status === 401 || speech.status === 403 ? "کلید یا منطقهٔ سرویس گفتار معتبر نیست." : speech.status === 429 ? "سهمیهٔ صدای طبیعی موقتاً تمام شده است." : "سرویس صدای طبیعی فعلاً پاسخ نمی‌دهد." }, speech.status === 429 ? 429 : 502), request);
-        }
-        return withCors(new Response(speech.body, { headers: { "content-type": "audio/mpeg", "cache-control": "no-store" } }), request);
-      } catch (error) {
-        return withCors(json({ error: "اتصال به سرویس صدای طبیعی برقرار نشد." }, 502), request);
-      }
-    }
     if ((url.pathname === "/api/questions/summary" || (url.pathname === "/api/questions" && url.searchParams.get("summary") === "1")) && request.method === "GET") {
       if (!env.DB) return withCors(json({ error: "اتصال پایگاه سؤال تنظیم نشده است." }, 503), request);
       try {
