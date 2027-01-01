@@ -281,3 +281,41 @@ footer>.designer-credit strong{color:#ffe35b}
 .hero-art:before{inset:0!important;background-image:url("https://raw.githubusercontent.com/mohsen7337/RiaziAsan/main/Neon%20Persian%20Math%20Learning%20Dashboard-2.png")!important;background-size:contain!important;background-position:center!important;background-repeat:no-repeat!important;mask-image:none!important;opacity:.98;border:1px solid #53eaff99;border-radius:26px;filter:drop-shadow(0 0 24px #1cbfff77)}
 .hero-art{min-height:380px}
 @media(max-width:620px){.hero-art{height:290px;min-height:290px}.progress-dashboard{gap:7px}.progress-metric{padding:14px 5px;border-radius:15px}.progress-metric>b{font-size:22px}.progress-metric>small{font-size:10px}.progress-history{padding:14px}.progress-history-row{grid-template-columns:1fr auto;gap:5px;font-size:12px}.progress-history-row small{grid-column:1/-1}}
+
+
+/* Approved reference-home composition: actual interactive layout, not a loose screenshot thumbnail */
+.reference-home{position:relative;margin:22px auto 34px;max-width:1500px;padding:22px 20px 24px;border:1px solid #24cfff88;border-radius:34px;background:radial-gradient(ellipse at 50% 45%,#123eaa 0%,#071d63 52%,#050d39 100%);box-shadow:0 0 36px #087dff38,inset 0 1px 0 #ffffff25;overflow:hidden}
+.reference-home:before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.23;background-image:radial-gradient(#8ceeff 1px,transparent 1px);background-size:27px 27px;mask-image:linear-gradient(180deg,#000,transparent 90%)}
+.reference-hero{position:relative;z-index:1;display:grid;grid-template-columns:minmax(270px,1fr) minmax(340px,1.25fr) minmax(260px,.95fr);grid-template-areas:"tip title character";align-items:center;gap:20px;min-height:330px;padding:8px 6px 18px}
+.reference-tip{grid-area:tip;position:relative;min-height:245px;padding:24px 20px 18px;border:2px solid #b96dff;border-radius:28px;background:linear-gradient(145deg,#5615bcf5,#171a7bf5 70%,#082b81);box-shadow:0 0 24px #b34aff88,inset 0 2px 0 #ffffff55;text-align:center;overflow:hidden}
+.reference-tip:after{content:"✦";position:absolute;top:12px;left:16px;color:#ffe85a;font-size:25px;text-shadow:0 0 15px #ffe45a}
+.reference-tip-title{display:flex;align-items:center;justify-content:center;gap:9px;margin:-4px auto 15px;padding:10px 12px;max-width:260px;border-radius:999px;background:linear-gradient(100deg,#a53cff,#5815c5);border:1px solid #f3b8ff;color:#ffe75b;font-weight:1000;font-size:clamp(15px,1.5vw,20px);box-shadow:0 5px 0 #371080,0 0 18px #b54cff}
+.reference-tip-number{position:absolute;left:13px;bottom:0;font-size:104px;line-height:1;font-weight:1000;color:#ffe23e;text-shadow:0 5px 0 #b54b00,0 0 24px #ffce39;opacity:.96;transform:rotate(-8deg)}
+.reference-tip>b{display:block;color:#fff;font-size:17px;line-height:1.8;margin:7px 0}
+.reference-tip p{position:relative;z-index:1;margin:5px 0 10px;color:#e9eaff;font-size:13px;line-height:2}
+.reference-tip small{display:block;color:#b9f4ff;font-size:11px;line-height:1.8}
+.reference-title{grid-area:title;text-align:center;padding:10px 4px;position:relative;z-index:2}
+.reference-eyebrow{display:inline-flex;align-items:center;gap:7px;color:#9ff6ff;background:#073a8d;border:1px solid #35dfff88;padding:8px 14px;border-radius:999px;font-size:12px;font-weight:900;box-shadow:0 0 16px #00cfff44}
+.reference-title h1{margin:15px 0 2px;font-size:clamp(44px,5.2vw,76px);font-weight:1000;letter-spacing:-2px;color:#ffdc39;text-shadow:0 4px 0 #a54e00,0 8px 0 #562b14,0 0 28px #ffb80099}
+.reference-title h2{margin:8px 0;font-size:clamp(23px,2.6vw,36px);font-weight:1000;color:#fff;line-height:1.55;text-shadow:0 3px 9px #00103d}
+.reference-title h2 em{font-style:normal;color:#ffe44e}
+.reference-title p{margin:6px 0;color:#eef5ff;font-size:clamp(14px,1.35vw,18px);font-weight:800}
+.reference-title-line{width:54%;height:5px;margin:15px auto 0;border-radius:50%;background:#ffdf28;box-shadow:0 0 12px #ffdc28;transform:rotate(-2deg)}
+.reference-character{grid-area:character;align-self:stretch;min-height:305px;background-image:url("https://raw.githubusercontent.com/mohsen7337/RiaziAsan/main/Neon%20Persian%20Math%20Learning%20Dashboard-2.png");background-repeat:no-repeat;background-size:350% auto;background-position:0% 48%;filter:drop-shadow(0 12px 20px #0009);border-radius:22px;mask-image:linear-gradient(90deg,#000 75%,transparent 100%)}
+.reference-actions{position:relative;z-index:2;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:0 2px 18px}
+.reference-action{min-height:154px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border-radius:27px;border:2px solid #fff8;color:#fff;cursor:pointer;box-shadow:0 8px 0 #070d39,0 0 22px #ffffff20,inset 0 2px 0 #ffffff55;transition:transform .2s,filter .2s}
+.reference-action:hover{transform:translateY(-5px);filter:brightness(1.12)}
+.reference-action>span{font-size:45px;line-height:1.25;filter:drop-shadow(0 4px 3px #0008)}
+.reference-action b{font-size:clamp(17px,1.7vw,24px);font-weight:1000;text-shadow:0 3px 5px #0009}
+.reference-action small{font-size:12px;font-weight:800;color:#fff;text-shadow:0 2px 4px #000}
+.reference-action.game{background:linear-gradient(145deg,#c12cff,#6612bc 70%,#3b087d);border-color:#e7a4ff}
+.reference-action.exam{background:linear-gradient(145deg,#9bea25,#159d45 72%,#08733b);border-color:#c9ff6b}
+.reference-action.learn{background:linear-gradient(145deg,#22d8ff,#0877d7 70%,#0752a4);border-color:#83efff}
+.reference-action.grades{background:linear-gradient(145deg,#ffe83b,#ff9c12 72%,#d85b08);border-color:#fff18b}
+.reference-search{position:relative;z-index:2;display:flex;align-items:center;gap:12px;max-width:740px;min-height:62px;margin:0 auto;padding:7px 10px 7px 20px;border-radius:999px;border:3px solid #cdb5ff;background:linear-gradient(100deg,#fff,#edf0ff);box-shadow:0 0 22px #a34aff77,0 6px 0 #4a238d;color:#6220c6}
+.reference-search input{flex:1;min-width:0;border:0;outline:0;background:transparent;color:#25245d;font:inherit;font-weight:800;font-size:15px;text-align:center}
+.reference-search input::placeholder{color:#7776a9}
+.reference-search button{width:46px;height:46px;display:grid;place-items:center;border:0;border-radius:50%;background:linear-gradient(145deg,#9c24f1,#5410c9);color:#fff;box-shadow:0 4px 0 #310b7d,0 0 15px #a34aff88;cursor:pointer}
+@media(max-width:900px){.reference-hero{grid-template-columns:minmax(220px,.9fr) minmax(270px,1.1fr);grid-template-areas:"title character" "tip tip";min-height:0}.reference-tip{min-height:175px}.reference-tip-number{font-size:78px}.reference-tip p{max-width:620px;margin-right:auto;margin-left:auto}.reference-character{min-height:300px;background-size:300% auto}}
+@media(max-width:620px){.reference-home{margin:12px -5px 25px;padding:12px 10px 17px;border-radius:23px}.reference-hero{grid-template-columns:1fr 1fr;grid-template-areas:"title title" "character tip";gap:8px;padding:4px 0 14px}.reference-title{padding:5px 0 0}.reference-eyebrow{font-size:9px;padding:6px 9px}.reference-title h1{font-size:39px;margin:8px 0 0}.reference-title h2{font-size:19px;margin:1px 0}.reference-title p{font-size:12px}.reference-title-line{margin-top:7px;height:3px}.reference-character{min-height:215px;background-size:340% auto;background-position:0% 48%;margin-right:-5px}.reference-tip{min-height:205px;padding:12px 10px 10px;border-radius:19px}.reference-tip-title{font-size:12px;padding:8px 6px;margin:0 auto 9px}.reference-tip-title svg{width:17px}.reference-tip>b{font-size:12px;line-height:1.7}.reference-tip p{font-size:10px;line-height:1.75}.reference-tip small{font-size:9px}.reference-tip-number{font-size:60px;left:6px}.reference-actions{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-bottom:14px}.reference-action{min-height:118px;border-radius:19px}.reference-action>span{font-size:34px}.reference-action b{font-size:16px}.reference-action small{font-size:10px}.reference-search{min-height:53px;padding:5px 7px 5px 12px;gap:7px}.reference-search input{font-size:12px}.reference-search button{width:39px;height:39px}}
+@media(max-width:380px){.reference-title h1{font-size:34px}.reference-character{min-height:185px}.reference-tip{min-height:185px}.reference-tip-number{font-size:50px}.reference-action b{font-size:14px}}
