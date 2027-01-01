@@ -4,6 +4,24 @@ import { handleTtsHealth } from "./handlers/tts-health";
 import { handleVoices } from "./handlers/voices";
 import { errorResponse, noContent, withCors } from "./lib/http";
 
+const ttsHits = new Map<string, { start: number; count: number }>();
+
+function allowTtsRequest(request: Request) {
+  const ip = request.headers.get("CF-Connecting-IP") ?? "unknown";
+  const now = Date.now();
+  const entry = ttsHits.get(ip) ?? { start: now, count: 0 };
+  if (now - entry.start >= 60_000) {
+    entry.start = now;
+    entry.count = 0;
+  }
+  entry.count += 1;
+  ttsHits.set(ip, entry);
+  for (const [key, value] of ttsHits) {
+    if (now - value.start > 120_000) ttsHits.delete(key);
+  }
+  return entry.count <= 8;
+}
+
 async function routeRequest(request: Request) {
   const { pathname } = new URL(request.url);
 
@@ -40,6 +58,7 @@ async function routeRequest(request: Request) {
       return errorResponse(405, "METHOD_NOT_ALLOWED", "method not allowed");
     }
 
+    if (!allowTtsRequest(request)) return errorResponse(429, "INVALID_REQUEST", "too many requests; try again in one minute");
     return handleTts(request);
   }
 
