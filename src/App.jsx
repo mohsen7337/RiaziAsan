@@ -103,9 +103,13 @@ function App(){
     const selectedGrade=grades.find(g=>g.n===Number(quizGrade));
     const selectedChapter=getCurriculum(Number(quizGrade),quizTrack)[Number(quizChapter)-1]||selectedGrade?.chapters[Number(quizChapter)-1]||'ریاضی';
     const sample=lessonFor(Number(quizGrade),selectedChapter);
-    pool.push({id:`sample-${quizGrade}-${quizChapter}`,q:sample.exercise,a:sample.options,correct:sample.answer,answer:sample.options[sample.answer],why:sample.explanation,type:'choice'});
+    if(quizMode==='written'){
+     pool.push({id:`sample-written-${quizGrade}-${quizChapter}`,q:sample.worked.question,a:[],correct:-1,answer:sample.worked.answer,why:(sample.worked.steps||[]).join(' '),rubric:{criteria:(sample.worked.steps||[]).map((step,index)=>({name:`مرحلهٔ ${index+1}`,description:step}))},points:5,type:'written'});
+    }else{
+     pool.push({id:`sample-${quizGrade}-${quizChapter}`,q:sample.exercise,a:sample.options,correct:sample.answer,answer:sample.options[sample.answer],why:sample.explanation,type:'choice',points:1});
+    }
     setQuizIsSample(true);
-    notify('بانک سؤال این فصل هنوز سؤال منتشرشده ندارد؛ یک تمرین نمونهٔ آموزشی نمایش داده می‌شود.');
+    notify(quizMode==='written'?'برای این فصل سؤال تشریحی منتشرشده‌ای در بانک نبود؛ یک تمرین تشریحی نمونه نمایش داده می‌شود.':'بانک سؤال این فصل هنوز سؤال منتشرشده ندارد؛ یک تمرین نمونهٔ آموزشی نمایش داده می‌شود.');
    } else setQuizIsSample(false);
    const shuffled=[...pool];
    for(let i=shuffled.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[shuffled[i],shuffled[j]]=[shuffled[j],shuffled[i]]}
@@ -220,7 +224,8 @@ return <div className="app-shell" dir="rtl">
      <b>پایه تحصیلی</b><select className="quiz-select" value={quizGrade} onChange={e=>{setQuizGrade(e.target.value);setQuizChapter('1');setQuizTrack(Number(e.target.value)>=10?'experimental_sciences':'general')}}>{grades.map(g=><option key={g.n} value={String(g.n)}>پایه {g.title}</option>)}</select>
      <b>فصل</b><select className="quiz-select" value={quizChapter} onChange={e=>setQuizChapter(e.target.value)}>{getCurriculum(Number(quizGrade),quizTrack).map((name,index)=><option key={index} value={String(index+1)}>فصل {index+1} ـ {name}</option>)}</select>
      {Number(quizGrade)>=10&&<><b>رشته تحصیلی</b><div className="quiz-mode-picker">{[['math_physics','ریاضی و فیزیک'],['experimental_sciences','علوم تجربی'],['humanities','علوم انسانی']].map(([value,label])=><button type="button" key={value} className={quizTrack===value?'chosen':''} onClick={()=>setQuizTrack(value)}>{label}</button>)}</div></>}
-     <b>نوع پاسخ‌گویی</b><div className="quiz-mode-picker">{[['choice','چهارگزینه‌ای'],['written','تشریحی'],['mixed','ترکیبی']].map(([v,label])=><button key={v} className={quizMode===v?'chosen':''} onClick={()=>setQuizMode(v)}>{label}</button>)}</div>
+     <b>نوع پاسخ‌گویی</b><div className="quiz-mode-picker">{[['choice','چهارگزینه‌ای'],['written','تشریحی'],['mixed','ترکیبی']].map(([v,label])=><button key={v} className={quizMode===v?'chosen':''} onClick={()=>setQuizMode(v)}>{v==='written'&&<Camera size={16}/>} {label}</button>)}</div>
+     {quizMode==='written'&&<div className="quiz-written-mode-note"><Camera size={17}/><span>پاسخ تشریحی را روی کاغذ بنویس؛ پس از شروع آزمون، دوربین و گالری برای ارسال عکس پاسخ در دسترس هستند.</span></div>}
      <div className="quiz-count-note"><strong>حداکثر ۲۰ سؤال</strong><span>از بانک منتشرشده یا تمرین نمونهٔ همان مبحث</span></div>
      <button className="primary-btn" onClick={startQuiz} disabled={quizLoading}>{quizLoading?'در حال دریافت سؤال‌ها…':'شروع آزمون'} <ChevronLeft size={17}/></button>
     </div>:!finished?<> {quizQuestions[qIndex].type==='written'&&!quizWrittenStarted?<div className="written-start-card"><div className="written-start-icon"><Camera size={28}/></div><h3>آماده‌ای قهرمان؟</h3><p>عزیزم، کاغذ و قلمت رو کنار دستت آماده کن. لازم نیست سؤال رو بنویسی؛ فقط جواب رو روی کاغذ حل کن و از پاسخت عکس بگیر و بفرست.</p><span>بعد از زدن شروع، ۳ دقیقه فرصت داری.</span><button className="primary-btn" onClick={()=>{setQuizWrittenStarted(true);setQuizTimeLeft(180);setQuizTimeExpired(false);setQuizAwaitingPhoto(false)}}>شروع <ChevronLeft size={17}/></button></div>:<><div className="quiz-progress"><span>پرسش {(qIndex+1).toLocaleString('fa-IR')} از {quizQuestions.length.toLocaleString('fa-IR')}</span><div><i style={{width:((qIndex+1)/quizQuestions.length*100)+'%'}}/></div></div>{quizIsSample&&<p className="quiz-count-note">تمرین نمونهٔ آموزشی · هنوز سؤال منتشرشده‌ای در بانک این فصل وجود ندارد.</p>}<h3>{quizQuestions[qIndex].q}</h3>
