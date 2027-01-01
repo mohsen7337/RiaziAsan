@@ -325,9 +325,11 @@ footer>.designer-credit strong{color:#ffe35b}
 .page-daily-fact b{font-size:13px;font-weight:700}
 
 
-/* Let the student illustration break the top edge like the reference artwork */
+
+/* Keep the character at its original size; extend only the illustration above its frame */
 .reference-home{overflow:visible}
-.reference-character{position:relative;z-index:5;transform:translateY(-42px) scale(1.08);transform-origin:center bottom;margin-bottom:-42px;border-radius:0;mask-image:none}
-@media(max-width:900px){.reference-character{transform:translateY(-36px) scale(1.06);margin-bottom:-36px}}
-@media(max-width:620px){.reference-character{transform:translateY(-28px) scale(1.08);margin-bottom:-28px}}
-@media(max-width:380px){.reference-character{transform:translateY(-24px) scale(1.06);margin-bottom:-24px}}
+.reference-character{position:relative;z-index:5;transform:none;margin-bottom:0;overflow:visible;border-radius:0;mask-image:none;background-image:none;filter:none}
+.reference-character::before{content:"";position:absolute;z-index:5;left:0;right:0;top:-52px;bottom:0;background-image:url("https://raw.githubusercontent.com/mohsen7337/RiaziAsan/main/Neon%20Persian%20Math%20Learning%20Dashboard-2.png");background-repeat:no-repeat;background-size:350% auto;background-position:0% 48%;filter:drop-shadow(0 12px 20px #0009);pointer-events:none}
+@media(max-width:900px){.reference-character::before{top:-44px;background-size:300% auto}}
+@media(max-width:620px){.reference-character::before{top:-34px;background-size:340% auto}}
+@media(max-width:380px){.reference-character::before{top:-28px;background-size:340% auto}}
