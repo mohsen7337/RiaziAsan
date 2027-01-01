@@ -201,10 +201,10 @@ function buildSsmlMessage(requestId: string, voice: string, text: string, style:
     `<voice name='${voice}'><prosody pitch='${pitch}' rate='${rate}' volume='+0%'>${sentenceMarkup}</prosody></voice></speak>`;
 
   return (
-    `X-RequestId:${requestId}\\r\\n` +
-    "Content-Type:application/ssml+xml\\r\\n" +
-    `X-Timestamp:${timestamp()}Z\\r\\n` +
-    "Path:ssml\\r\\n\\r\\n" +
+    `X-RequestId:${requestId}\r\n` +
+    "Content-Type:application/ssml+xml\r\n" +
+    `X-Timestamp:${timestamp()}Z\r\n` +
+    "Path:ssml\r\n\r\n" +
     ssml
   );
 }
