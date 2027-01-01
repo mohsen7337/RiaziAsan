@@ -1,0 +1,11 @@
+name = "riaziasan-api"
+compatibility_date = "2026-12-31"
+pages_build_output_dir = "./dist"
+
+[ai]
+binding = "AI"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "riaziasan-db"
+database_id = "38df85df-cee7-486c-9b68-1c0f5ae46ea5"

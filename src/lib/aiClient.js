@@ -1,8 +1,8 @@
-const WORKER_ORIGIN = "https://riaziasan.drpanda-joon.workers.dev";
+const WORKER_ORIGIN = "https://riaziasan-api.pages.dev";
 
 export function apiUrl(path) {
   const normalized = path.startsWith("/") ? path : "/" + path;
-  if (typeof window !== "undefined" && window.location.hostname === "riaziasan.drpanda-joon.workers.dev") return normalized;
+  if (typeof window !== "undefined" && window.location.hostname === "riaziasan-api.pages.dev") return normalized;
   return WORKER_ORIGIN + normalized;
 }
 
@@ -17,7 +17,7 @@ export async function askMathTeacher({ message, imageData, grade, track, chapter
     });
   } catch (error) {
     if (error?.name === "TimeoutError" || error?.name === "AbortError") throw new Error("پاسخ‌گویی بیش از حد طول کشید. لطفاً دوباره تلاش کن.");
-    throw new Error("ارتباط مرورگر با سرور برقرار نشد (خطای شبکه یا محدودیت دسترسی). صفحه را تازه‌سازی کن و دوباره امتحان کن.");
+    throw new Error("ارتباط با سرور معلم هوشمند برقرار نشد. لطفاً دوباره تلاش کن.");
   }
   const data = await response.json().catch(() => ({}));
   if (!response.ok || !data.ok) throw new Error(data.error || "ارتباط با معلم هوشمند برقرار نشد.");
