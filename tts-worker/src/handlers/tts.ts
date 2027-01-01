@@ -24,12 +24,8 @@ function parseBody(body: unknown) {
   }
 
   if (voice !== undefined) {
-    if (typeof voice !== "string") {
-      throw new Error("voice must be a string");
-    }
-
-    if (voice.trim().length === 0) {
-      throw new Error("voice must be a non-empty string");
+    if (typeof voice !== "string" || !["fa-IR-DilaraNeural", "fa-IR-FaridNeural"].includes(voice.trim())) {
+      throw new Error("voice must be one of the supported Persian voices");
     }
   }
 
