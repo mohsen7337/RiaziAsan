@@ -326,10 +326,11 @@ footer>.designer-credit strong{color:#ffe35b}
 
 
 
-/* Keep the character at its original size; extend only the illustration above its frame */
+/* طرح اول: use the supplied transparent character asset; keep the reference layout intact */
 .reference-home{overflow:visible}
+.reference-hero{overflow:visible}
 .reference-character{position:relative;z-index:5;transform:none;margin-bottom:0;overflow:visible;border-radius:0;mask-image:none;background-image:none;filter:none}
-.reference-character::before{content:"";position:absolute;z-index:5;left:0;right:0;top:-52px;bottom:0;background-image:url("https://raw.githubusercontent.com/mohsen7337/RiaziAsan/main/Neon%20Persian%20Math%20Learning%20Dashboard-2.png");background-repeat:no-repeat;background-size:350% auto;background-position:0% 48%;filter:drop-shadow(0 12px 20px #0009);pointer-events:none}
-@media(max-width:900px){.reference-character::before{top:-44px;background-size:300% auto}}
-@media(max-width:620px){.reference-character::before{top:-34px;background-size:340% auto}}
-@media(max-width:380px){.reference-character::before{top:-28px;background-size:340% auto}}
+.reference-character::before{content:"";position:absolute;z-index:5;left:0;right:0;top:-18px;bottom:0;background-image:url("/character-boy.webp");background-repeat:no-repeat;background-size:auto 90%;background-position:center bottom;filter:drop-shadow(0 10px 14px #0008);pointer-events:none}
+@media(max-width:900px){.reference-character::before{top:-16px;background-size:auto 88%}}
+@media(max-width:620px){.reference-character::before{top:-14px;background-size:auto 82%}}
+@media(max-width:380px){.reference-character::before{top:-10px;background-size:auto 78%}}
