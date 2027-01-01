@@ -151,7 +151,7 @@ return <div className="app-shell" dir="rtl">
    <button className="brand" onClick={()=>go('خانه')}><span className="brand-mark"><Calculator size={25}/><i>✦</i></span><span><b>ریاضی<span>آسان</span></b><small>دنیای شیرین یادگیری ریاضی</small></span></button>
    <nav className="desktop-nav">{navItems.map(([n,I])=><button key={n} className={'nav-link '+(page===n?'active':'')} onClick={()=>go(n)}>{n}</button>)}</nav>
    <div className="header-actions"><button className="profile-btn" onClick={()=>go('پیشرفت من')}><span className="avatar">ب</span><span>پیشرفت من</span></button><button className="menu-btn" onClick={()=>setMobile(!mobile)} aria-label="منو">{mobile?<X/>:<Menu/>}</button></div>
-   <button className="creator-logo" onClick={()=>go('درباره من')} aria-label="باران عبدی"><img className="creator-logo-image" src="/logo.png" alt="باران عبدی | Baran Abdi"/></button>
+   <button className="creator-logo" onClick={()=>go('درباره من')} aria-label="باران عبدی"><img className="creator-logo-image" src={`${import.meta.env.BASE_URL}logo.png`} alt="باران عبدی | Baran Abdi"/></button>
   </header>
   {mobile&&<div className="mobile-menu">{navItems.map(([n])=><button key={n} onClick={()=>go(n)}>{n}</button>)}</div>}
   <main>
