@@ -22,6 +22,7 @@ const UPGRADE_HEADERS = {
   "Accept-Encoding": "gzip, deflate, br, zstd",
   Pragma: "no-cache",
   "Cache-Control": "no-cache",
+  Origin: "chrome-extension://jdiccldimpdaibmpdkjnbmckianbfold",
   "Sec-WebSocket-Version": "13",
   Authority: "api.msedgeservices.com",
   Upgrade: "websocket",
@@ -211,7 +212,11 @@ function buildSsmlMessage(requestId: string, voice: string, text: string, style:
 }
 
 function timestamp() {
-  return new Date().toISOString().replace(/[-:.]/g, "").slice(0, -1);
+  const now = new Date();
+  const days = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+  const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  const pad = (value: number) => String(value).padStart(2, "0");
+  return `${days[now.getUTCDay()]} ${months[now.getUTCMonth()]} ${pad(now.getUTCDate())} ${now.getUTCFullYear()} ${pad(now.getUTCHours())}:${pad(now.getUTCMinutes())}:${pad(now.getUTCSeconds())} GMT+0000 (Coordinated Universal Time)`;
 }
 
 function parseTextHeaders(message: string) {
