@@ -47,8 +47,8 @@ jobs:
           JS=$(echo "$HTML" | grep -oE 'src="[^"]+\.js"' | head -1 | cut -d'"' -f2)
           CSS=$(echo "$HTML" | grep -oE 'href="[^"]+\.css"' | head -1 | cut -d'"' -f2)
           test -n "$JS" && test -n "$CSS"
-          curl --fail --silent --show-error "https://riaziasan.drpanda-joon.workers.dev$JS" -o /dev/null
-          curl --fail --silent --show-error "https://riaziasan.drpanda-joon.workers.dev$CSS" -o /dev/null
+          curl --fail --silent --show-error --retry 8 --retry-all-errors --retry-delay 2 "https://riaziasan.drpanda-joon.workers.dev$JS" -o /dev/null
+          curl --fail --silent --show-error --retry 8 --retry-all-errors --retry-delay 2 "https://riaziasan.drpanda-joon.workers.dev$CSS" -o /dev/null
           echo "Homepage and JS/CSS assets are reachable."
       - name: Verify deployed Worker and D1 question bank
         run: |
