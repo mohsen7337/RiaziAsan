@@ -432,3 +432,17 @@ footer>.designer-credit strong{color:#ffe35b}
 @media(max-width:1050px){.desktop-nav{display:none!important}.floating-nav{width:calc(100% - 20px);max-width:520px;gap:4px;padding:6px;margin:8px auto 18px;justify-content:space-between}.floating-nav button{flex:1 1 0;gap:4px;padding:8px 3px;font-size:9px;border-radius:10px}.floating-nav button svg{width:16px;height:16px}}
 @media(max-width:620px){.topbar{position:relative!important;height:72px!important;min-height:72px;gap:5px!important}.app-shell{overflow-x:clip}.floating-nav{position:sticky;top:6px;width:calc(100% - 12px);max-width:440px;gap:3px;padding:5px;margin:7px auto 16px;border-radius:14px}.floating-nav button{min-height:34px;padding:6px 2px;font-size:8px;gap:3px;letter-spacing:-.2px}.floating-nav button svg{width:15px;height:15px}}
 @media(max-width:370px){.floating-nav{width:calc(100% - 8px);gap:2px;padding:4px}.floating-nav button{padding:6px 1px;font-size:7px}.floating-nav button svg{width:14px;height:14px}}
+
+/* Written-answer camera and gallery controls */
+.quiz-image-actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:12px}
+.quiz-image-actions .ghost-btn{display:inline-flex;align-items:center;justify-content:center;gap:7px}
+.quiz-image-preview{display:flex;align-items:center;gap:12px;margin-top:12px;padding:10px;border:1px solid #ffffff20;border-radius:12px;background:#ffffff08}
+.quiz-image-preview img{width:86px;height:86px;object-fit:contain;border-radius:9px;background:#101a35}
+.quiz-image-preview>div{display:flex;flex:1;min-width:0;flex-direction:column;align-items:flex-start;gap:8px}
+.quiz-image-preview span{max-width:100%;overflow:hidden;text-overflow:ellipsis;color:#aebbd9;font-size:10px}
+.quiz-image-preview button{border:0;background:transparent;color:#8ee4df;font:inherit;font-size:10px;cursor:pointer}
+.quiz-image-preview button:first-of-type{color:#ffaaaa}
+.quiz-image-analysis{margin-top:12px;padding:12px;border:1px solid #30c7c42c;border-radius:11px;background:#30c7c414;text-align:right}
+.quiz-image-analysis b{color:#8ee4df;font-size:11px}
+.quiz-image-analysis p{white-space:pre-wrap;color:#d8e1f4;font-size:11px;line-height:1.9;margin:7px 0 0}
+.written-answer textarea{width:100%;min-height:105px;resize:vertical;padding:13px 14px;background:#ffffff0b;border:1px solid #ffffff22;border-radius:11px;color:white;outline:none;font:inherit}
