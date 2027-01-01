@@ -342,3 +342,9 @@ footer>.designer-credit strong{color:#ffe35b}
 .about-profile-copy{line-height:2;text-align:right}.about-profile-copy h3{margin:5px 0 12px;color:#fff;font-size:22px}.about-profile-copy p{margin:10px 0;color:#e5e8ff;font-size:14px}.about-kicker{color:#ffe17a;font-weight:900;font-size:12px}.about-profile-copy .about-closing{color:#8cf3ed;font-weight:900}.about-profile-copy>strong{display:inline-block;margin-top:8px;color:#ffe17a;font-size:16px}
 .ai-recheck-btn{font-size:11px;white-space:nowrap}
 @media(max-width:620px){.about-profile-card{grid-template-columns:1fr;padding:18px;gap:14px}.about-profile-icon{min-height:95px;font-size:48px}.about-profile-copy h3{font-size:19px}.about-profile-copy p{font-size:13px}}
+
+
+/* نکتهٔ آموزشی مشترک در بالای همهٔ صفحات */
+.page-shared-tip{grid-area:auto;width:min(100%,920px);min-height:0;margin:22px auto 28px;}
+.page-home-return+.page-shared-tip{margin-top:14px}
+@media(max-width:620px){.page-shared-tip{margin:12px auto 20px;padding:14px 12px;min-height:170px}.page-shared-tip .reference-tip-title{margin-bottom:9px}.page-shared-tip>b{font-size:12px;line-height:1.8}.page-shared-tip p{font-size:10px}.page-shared-tip small{font-size:9px}}
