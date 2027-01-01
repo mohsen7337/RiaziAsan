@@ -152,21 +152,59 @@ function buildSpeechConfigMessage() {
   );
 }
 
+function buildPersianSentenceMarkup(input: string) {
+  const text = removeInvalidXmlCharacters(input).replace(/\r\n?/g, "\n").trim();
+  const parts: string[] = [];
+  let buffer = "";
+
+  const flush = (pause: string) => {
+    const sentence = buffer.trim();
+    if (sentence) {
+      parts.push(`<s>${escapeXml(sentence)}</s><break time='${pause}'/>`);
+      buffer = "";
+    }
+  };
+
+  for (let i = 0; i < text.length; i += 1) {
+    const char = text[i];
+    if (char === "\n") {
+      flush("380ms");
+      continue;
+    }
+    buffer += char;
+    if (char === "؟" || char === "?") {
+      flush("480ms");
+    } else if (char === "!" || char === "！") {
+      flush("380ms");
+    } else if (char === "؛" || char === ";") {
+      flush("300ms");
+    } else if (char === "،" || char === ",") {
+      flush("170ms");
+    } else if ((char === "." || char === "。") && !( /\\d/.test(text[i - 1] || "") && /\\d/.test(text[i + 1] || "") )) {
+      flush("360ms");
+    } else if (char === "…") {
+      flush("520ms");
+    }
+  }
+
+  flush("180ms");
+  return parts.join("");
+}
+
 function buildSsmlMessage(requestId: string, voice: string, text: string, style: "friendly" | "formal" = "friendly") {
-  const locale = /\(([^,]+),/.exec(voice)?.[1] ?? voice.split("-").slice(0, 2).join("-");
-  const rate = style === "formal" ? "-5%" : "+8%";
-  const pitch = style === "formal" ? "-1Hz" : "+2Hz";
+  const locale = /\\(([^,]+),/.exec(voice)?.[1] ?? voice.split("-").slice(0, 2).join("-");
+  const rate = style === "formal" ? "-3%" : "+10%";
+  const pitch = style === "formal" ? "0Hz" : "+3Hz";
+  const sentenceMarkup = buildPersianSentenceMarkup(text);
   const ssml =
     `<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xml:lang='${locale}'>` +
-    `<voice name='${voice}'><prosody pitch='${pitch}' rate='${rate}' volume='+0%'>${escapeXml(
-      removeInvalidXmlCharacters(text)
-    )}</prosody></voice></speak>`;
+    `<voice name='${voice}'><prosody pitch='${pitch}' rate='${rate}' volume='+0%'>${sentenceMarkup}</prosody></voice></speak>`;
 
   return (
-    `X-RequestId:${requestId}\r\n` +
-    "Content-Type:application/ssml+xml\r\n" +
-    `X-Timestamp:${timestamp()}Z\r\n` +
-    "Path:ssml\r\n\r\n" +
+    `X-RequestId:${requestId}\\r\\n` +
+    "Content-Type:application/ssml+xml\\r\\n" +
+    `X-Timestamp:${timestamp()}Z\\r\\n` +
+    "Path:ssml\\r\\n\\r\\n" +
     ssml
   );
 }
