@@ -69,7 +69,7 @@ function App(){
  const chatFileRef=useRef(null),healthCheckedRef=useRef(false),lessonAudioRef=useRef(null)
  const [lessonAudioUrl,setLessonAudioUrl]=useState(''),[lessonAudioLoading,setLessonAudioLoading]=useState(false)
  const [lessonVoice,setLessonVoice]=useState('male'),[lessonStyle,setLessonStyle]=useState('friendly')
- const checkAiConnection=async()=>{healthCheckedRef.current=true;setAiConnection('checking');try{const response=await fetch('https://riaziasan.drpanda-joon.workers.dev/api/health',{cache:'no-store'});const data=await response.json().catch(()=>({}));if(!response.ok||!data.connected)throw new Error('AI service unavailable');setAiConnection('connected')}catch{setAiConnection('disconnected')}}
+ const checkAiConnection=async()=>{healthCheckedRef.current=true;setAiConnection('checking');try{const response=await fetch('https://riazi-api.neshanchi.ir/api/health',{cache:'no-store'});const data=await response.json().catch(()=>({}));if(!response.ok||!data.connected)throw new Error('AI service unavailable');setAiConnection('connected')}catch{setAiConnection('disconnected')}}
  useEffect(()=>{if(page==='معلم هوشمند'&&!healthCheckedRef.current)checkAiConnection()},[page])
  const [search,setSearch]=useState('')
  const notify=(s)=>{setToast(s);window.clearTimeout(window.__riaziToast);window.__riaziToast=window.setTimeout(()=>setToast(''),2600)}
@@ -83,7 +83,7 @@ function App(){
   try{
    const selectedType=quizMode==='choice'?'multiple_choice':quizMode==='written'?'constructed_response':'mixed';
    const params=new URLSearchParams({grade:quizGrade,track:quizTrack,chapter:quizChapter,limit:'100',type:selectedType});
-    const response=await fetch('https://riaziasan.drpanda-joon.workers.dev/api/questions?'+params.toString());
+    const response=await fetch('https://riazi-api.neshanchi.ir/api/questions?'+params.toString());
    const data=await response.json().catch(()=>({}));
    if(!response.ok||!data.ok)throw new Error(data.error||'دریافت سؤال‌ها ممکن نشد.');
    const pool=(data.questions||[]).map(row=>{
