@@ -1,4 +1,4 @@
-const ASSET_BASE = 'https://raw.githubusercontent.com/gyroing/Persian-Piper-TTS-WebAssembly/master/';
+const ASSET_BASE = 'https://raw.githubusercontent.com/gyroing/Persian-Piper-TTS-WebAssembly/218ba1ace7d82f67f9f5e34aadeb2ed085f38831/';
 let enginePromise;
 
 function loadScript(src) {
