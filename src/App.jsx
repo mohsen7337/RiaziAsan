@@ -148,15 +148,12 @@ function App(){
  const dailyFactCard=<div className="reference-tip page-shared-tip"><div className="reference-tip-title"><Lightbulb size={24}/> {dailyFact.title}</div><div className="reference-tip-number">✦</div><b>{dailyFact.text}</b><p>یک نکتهٔ کوتاه برای یادگیری بهتر ریاضی.</p><small>هر بار یک کشف تازه برای ذهن کنجکاو ✨</small></div>
 return <div className="app-shell" dir="rtl">
   <div className="ambient ambient-one"/><div className="ambient ambient-two"/>
-  <div className="site-sticky-header">
-  <header className="topbar">
+<header className="topbar">
    <button className="brand" onClick={()=>go('خانه')}><span className="brand-mark"><Calculator size={25}/><i>✦</i></span><span><b>ریاضی<span>آسان</span></b><small>دنیای شیرین یادگیری ریاضی</small></span></button>
-   <nav className="desktop-nav" aria-label="ناوبری اصلی">{primaryNavItems.map(([n,I])=><button key={n} className={'nav-link '+(page===n?'active':'')} onClick={()=>go(n)}><I size={16}/><span>{n}</span></button>)}</nav>
    <div className="header-actions"><button className="profile-btn" onClick={()=>go('پیشرفت من')}><span className="avatar">ب</span><span>پیشرفت من</span></button></div>
-   <button className="creator-logo" onClick={()=>go('درباره من')} aria-label="باران عبدی"><img className="creator-logo-image" src={`${import.meta.env.BASE_URL}logo.png`} alt="باران عبدی | Baran Abdi"/></button>
+   <button className="creator-logo" onClick={()=>go('درباره من')} aria-label="باران عبدی"><img className="creator-logo-image" src={import.meta.env.BASE_URL + 'logo.png'} alt="باران عبدی | Baran Abdi"/></button>
   </header>
-  <nav className="mobile-menu" aria-label="ناوبری اصلی">{navItems.map(([n,I])=><button type="button" role="link" key={n} className={page===n?'active':''} onClick={()=>go(n)}><I size={17}/><span>{n}</span></button>)}</nav>
-  </div>
+  <nav className="floating-nav" aria-label="ناوبری اصلی">{navItems.map(([n,I])=><button type="button" role="link" key={n} className={page===n?'active':''} onClick={()=>go(n)} aria-label={n}><I size={17}/>{n!=='خانه'&&<span>{n}</span>}</button>)}</nav>
   <main>
    {page!=='خانه'&&<div className="page-home-return"><button className="home-return-btn" onClick={()=>go('خانه')}><Home size={17}/> بازگشت به صفحه اصلی</button></div>}
    {!(page==='خانه'&&!grade)&&dailyFactCard}

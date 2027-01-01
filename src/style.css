@@ -421,3 +421,14 @@ footer>.designer-credit strong{color:#ffe35b}
  .site-sticky-header .mobile-menu button{min-height:38px;padding:7px 10px;font-size:10px}
 }
 @media(max-width:370px){.site-sticky-header .brand small{display:none}.site-sticky-header .creator-logo-image{width:44px;height:34px}.site-sticky-header .mobile-menu button{padding:7px 8px;font-size:9px}}
+
+/* Floating navigation only: header scrolls normally. */
+.site-sticky-header{display:contents!important}
+.topbar{position:relative!important;top:auto!important;z-index:2!important;background:transparent!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-shadow:none!important;border-bottom:0!important}
+.floating-nav{position:sticky;top:8px;z-index:90;display:flex;align-items:center;justify-content:center;gap:6px;width:max-content;max-width:calc(100% - 24px);margin:10px auto 22px;padding:7px 9px;border:1px solid #43dfff99;border-radius:18px;background:linear-gradient(145deg,rgba(15,39,99,.96),rgba(39,20,93,.96));box-shadow:0 10px 28px #02081788,0 0 18px #258dff33;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+.floating-nav button{display:inline-flex;flex:0 1 auto;min-width:0;align-items:center;justify-content:center;gap:6px;padding:9px 11px;border:1px solid #ffffff20;border-radius:12px;background:linear-gradient(145deg,#102e78aa,#31116aaa);color:#e7f1ff;font-size:11px;font-weight:850;white-space:nowrap}
+.floating-nav button svg{flex:none;color:#7defff}
+.floating-nav button.active{border-color:#ffe05b;background:linear-gradient(145deg,#5b2ac0,#087eaa);color:#fff}
+@media(max-width:1050px){.desktop-nav{display:none!important}.floating-nav{width:calc(100% - 20px);max-width:520px;gap:4px;padding:6px;margin:8px auto 18px;justify-content:space-between}.floating-nav button{flex:1 1 0;gap:4px;padding:8px 3px;font-size:9px;border-radius:10px}.floating-nav button svg{width:16px;height:16px}}
+@media(max-width:620px){.topbar{position:relative!important;height:72px!important;min-height:72px;gap:5px!important}.app-shell{overflow-x:clip}.floating-nav{position:sticky;top:6px;width:calc(100% - 12px);max-width:440px;gap:3px;padding:5px;margin:7px auto 16px;border-radius:14px}.floating-nav button{min-height:34px;padding:6px 2px;font-size:8px;gap:3px;letter-spacing:-.2px}.floating-nav button svg{width:15px;height:15px}}
+@media(max-width:370px){.floating-nav{width:calc(100% - 8px);gap:2px;padding:4px}.floating-nav button{padding:6px 1px;font-size:7px}.floating-nav button svg{width:14px;height:14px}}
