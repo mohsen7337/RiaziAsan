@@ -24,7 +24,7 @@ function allowTtsRequest(request: Request) {
 
 async function routeRequest(request: Request) {
   const rawPath = new URL(request.url).pathname;
-  const pathname = rawPath.replace(/\\/+$/, "") || "/";
+  const pathname = rawPath.replace(/\/+$/, "") || "/";
 
   if (request.method === "OPTIONS") {
     return noContent();
