@@ -309,6 +309,8 @@ function createReadableAudioStream(
   let controllerRef: ReadableStreamDefaultController<Uint8Array> | null = null;
   let audioReceived = false;
   let settled = false;
+  const receivedPaths: string[] = [];
+  let upstreamMessage = "";
 
   const cleanup = () => {
     socket.removeEventListener("message", onMessage);
@@ -345,7 +347,13 @@ function createReadableAudioStream(
 
     if (typeof data === "string") {
       const headers = parseTextHeaders(data);
-      const path = headers.Path;
+      const path = headers.Path || "unknown";
+      receivedPaths.push(path);
+      const separator = data.indexOf("\r\n\r\n");
+      const payload = separator >= 0 ? data.slice(separator + 4).trim() : "";
+      if (path === "response" && payload) {
+        upstreamMessage = payload.slice(0, 300);
+      }
       if (path === "turn.end") {
         try {
           socket.close();
@@ -416,7 +424,8 @@ function createReadableAudioStream(
 
   const onClose = () => {
     if (!audioReceived) {
-      finishWithError(new Error("no audio received"));
+      const detail = upstreamMessage ? `; response: ${upstreamMessage}` : "";
+      finishWithError(new Error(`no audio received (websocket messages: ${receivedPaths.join(",") || "none"}${detail})`));
       return;
     }
 
