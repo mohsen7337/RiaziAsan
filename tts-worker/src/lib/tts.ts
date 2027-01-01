@@ -6,8 +6,8 @@ const READALOUD_BASE =
   "speech.platform.bing.com/consumer/speech/synthesize/readaloud";
 const TRUSTED_CLIENT_TOKEN = "6A5AA1D4EAFF4E9FB37E23D68491D6F4";
 const VOICE_LIST_URL = `https://${READALOUD_BASE}/voices/list?trustedclienttoken=${TRUSTED_CLIENT_TOKEN}`;
-const SYNTHESIS_URL = `https://${READALOUD_BASE}/edge/v1`;
-const CHROMIUM_FULL_VERSION = "143.0.3650.75";
+const SYNTHESIS_URL = "https://api.msedgeservices.com/tts/cognitiveservices/websocket/v1";
+const CHROMIUM_FULL_VERSION = "155.0.4283.45";
 const CHROMIUM_MAJOR_VERSION = CHROMIUM_FULL_VERSION.split(".")[0];
 const SEC_MS_GEC_VERSION = `2-${CHROMIUM_FULL_VERSION}`;
 const AUDIO_FORMAT = "audio-24khz-48kbitrate-mono-mp3";
@@ -23,6 +23,7 @@ const UPGRADE_HEADERS = {
   Pragma: "no-cache",
   "Cache-Control": "no-cache",
   "Sec-WebSocket-Version": "13",
+  Authority: "api.msedgeservices.com",
   Upgrade: "websocket",
 };
 
@@ -136,7 +137,7 @@ function makeMuid(runtime: TtsRuntime) {
 
 function buildSynthesisUrl(secMsGec: string, connectionId: string) {
   const url = new URL(SYNTHESIS_URL);
-  url.searchParams.set("TrustedClientToken", TRUSTED_CLIENT_TOKEN);
+  url.searchParams.set("Ocp-Apim-Subscription-Key", TRUSTED_CLIENT_TOKEN);
   url.searchParams.set("Sec-MS-GEC", secMsGec);
   url.searchParams.set("Sec-MS-GEC-Version", SEC_MS_GEC_VERSION);
   url.searchParams.set("ConnectionId", connectionId);
