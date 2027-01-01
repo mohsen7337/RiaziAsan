@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { BookOpen, BrainCircuit, Calculator, Gamepad2, GraduationCap, Search, Sparkles, Trophy, ChevronLeft, Menu, X, Star, Target, CheckCircle2, ArrowRight, Lightbulb, Send, RotateCcw, Award, MessageCircle, Home, Camera } from 'lucide-react'
-import { askMathTeacher } from './lib/aiClient'
+import { askMathTeacher, apiUrl } from './lib/aiClient'
 import { synthesizePersianAudio } from './lib/persianTts'
 import { getLesson, getCurriculum } from './data/lessonCatalog'
 import { mathFacts } from './data/mathFacts'
@@ -69,7 +69,7 @@ function App(){
  const chatFileRef=useRef(null),healthCheckedRef=useRef(false),lessonAudioRef=useRef(null)
  const [lessonAudioUrl,setLessonAudioUrl]=useState(''),[lessonAudioLoading,setLessonAudioLoading]=useState(false)
  const [lessonVoice,setLessonVoice]=useState('male'),[lessonStyle,setLessonStyle]=useState('friendly')
- const checkAiConnection=async()=>{healthCheckedRef.current=true;setAiConnection('checking');for(let attempt=0;attempt<3;attempt++){const controller=new AbortController();const timeout=window.setTimeout(()=>controller.abort(),5000);try{const response=await fetch('https://riaziasan.drpanda-joon.workers.dev/api/health',{cache:'no-store',signal:controller.signal});const data=await response.json().catch(()=>({}));if(!response.ok||data.ok!==true||data.connected!==true)throw new Error(data.error||'Health check was not confirmed');setAiConnection('connected');window.clearTimeout(timeout);return}catch(error){window.clearTimeout(timeout);if(attempt<2)await new Promise(resolve=>window.setTimeout(resolve,900))}}setAiConnection('unknown')}
+ const checkAiConnection=async()=>{healthCheckedRef.current=true;setAiConnection('checking');for(let attempt=0;attempt<3;attempt++){const controller=new AbortController();const timeout=window.setTimeout(()=>controller.abort(),5000);try{const response=await fetch(apiUrl('/api/health'),{cache:'no-store',signal:controller.signal});const data=await response.json().catch(()=>({}));if(!response.ok||data.ok!==true||data.connected!==true)throw new Error(data.error||'Health check was not confirmed');setAiConnection('connected');window.clearTimeout(timeout);return}catch(error){window.clearTimeout(timeout);if(attempt<2)await new Promise(resolve=>window.setTimeout(resolve,900))}}setAiConnection('unknown')}
  useEffect(()=>{if(page==='معلم هوشمند'&&!healthCheckedRef.current)checkAiConnection()},[page])
  const [search,setSearch]=useState('')
  const notify=(s)=>{setToast(s);window.clearTimeout(window.__riaziToast);window.__riaziToast=window.setTimeout(()=>setToast(''),2600)}
@@ -83,7 +83,7 @@ function App(){
   try{
    const selectedType=quizMode==='choice'?'multiple_choice':quizMode==='written'?'constructed_response':'mixed';
    const params=new URLSearchParams({grade:quizGrade,track:quizTrack,chapter:quizChapter,limit:'100',type:selectedType});
-    const response=await fetch('https://riaziasan.drpanda-joon.workers.dev/api/questions?'+params.toString());
+    const response=await fetch(apiUrl('/api/questions?'+params.toString()));
    const data=await response.json().catch(()=>({}));
    if(!response.ok||!data.ok)throw new Error(data.error||'دریافت سؤال‌ها ممکن نشد.');
    const pool=(data.questions||[]).map(row=>{

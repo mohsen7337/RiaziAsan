@@ -272,16 +272,12 @@ function safeJson(value, fallback) {
 }
 
 function corsHeaders(request) {
-  const requestOrigin = new URL(request.url).origin;
-  const origin = request.headers.get("Origin") || requestOrigin;
-  const localDev = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin);
-  const allowedOrigins = new Set([requestOrigin, "https://mohsen7337.github.io", "http://localhost:5173", "http://127.0.0.1:5173"]);
-  const allowedOrigin = allowedOrigins.has(origin) || localDev ? origin : requestOrigin;
+  // Public API; no cookies or credentialed requests are used.
   return {
-    "access-control-allow-origin": allowedOrigin,
+    "access-control-allow-origin": "*",
     "access-control-allow-methods": "GET, POST, OPTIONS",
     "access-control-allow-headers": "Content-Type",
-    "vary": "Origin"
+    "access-control-max-age": "86400"
   };
 }
 function withCors(response, request) {
