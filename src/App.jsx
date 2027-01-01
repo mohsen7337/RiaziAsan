@@ -74,6 +74,7 @@ function App(){
  const [lessonVoice,setLessonVoice]=useState('male'),[lessonStyle,setLessonStyle]=useState('friendly')
  const checkAiConnection=async()=>{healthCheckedRef.current=true;setAiConnection('checking');for(let attempt=0;attempt<3;attempt++){const controller=new AbortController();const timeout=window.setTimeout(()=>controller.abort(),5000);try{const response=await fetch(apiUrl('/api/health'),{cache:'no-store',signal:controller.signal});const data=await response.json().catch(()=>({}));if(!response.ok||data.ok!==true||data.connected!==true)throw new Error(data.error||'Health check was not confirmed');setAiConnection('connected');window.clearTimeout(timeout);return}catch(error){window.clearTimeout(timeout);if(attempt<2)await new Promise(resolve=>window.setTimeout(resolve,900))}}setAiConnection('unknown')}
  useEffect(()=>{if(page==='معلم هوشمند'&&!healthCheckedRef.current)checkAiConnection()},[page])
+ useEffect(()=>{setQuizImage('');setQuizImageName('');setQuizImageAnalysis('');setQuizWrittenStarted(false);setQuizTimeLeft(180);setQuizTimeExpired(false);setQuizAwaitingPhoto(false)},[qIndex])
  useEffect(()=>{if(page!=='آزمون'||!quizWrittenStarted||finished||quizQuestions[qIndex]?.type!=='written'||quizTimeLeft<=0)return;const timer=window.setInterval(()=>setQuizTimeLeft(t=>{if(t<=1){window.clearInterval(timer);setQuizTimeExpired(true);return 0}return t-1}),1000);return()=>window.clearInterval(timer)},[page,quizWrittenStarted,finished,qIndex,quizTimeLeft===0])
  const [search,setSearch]=useState('')
  const notify=(s)=>{setToast(s);window.clearTimeout(window.__riaziToast);window.__riaziToast=window.setTimeout(()=>setToast(''),2600)}
@@ -118,7 +119,7 @@ function App(){
   if(!file.type.startsWith('image/')){notify('لطفاً یک فایل تصویری انتخاب کن.');return}
   if(file.size>4*1024*1024){notify('حجم عکس باید کمتر از ۴ مگابایت باشد.');return}
   const reader=new FileReader();
-  reader.onload=()=>{setQuizImage(String(reader.result||''));setQuizImageName(file.name);setQuizImageAnalysis('')};
+  reader.onload=()=>{setQuizImage(String(reader.result||''));setQuizImageName(file.name);setQuizImageAnalysis('');setQuizReviews(v=>{const n={...v};delete n[qIndex];return n});setAnswers(v=>{const n={...v};delete n[qIndex];return n})};
   reader.onerror=()=>notify('خواندن تصویر انجام نشد؛ دوباره تلاش کن.');
   reader.readAsDataURL(file);
  }
