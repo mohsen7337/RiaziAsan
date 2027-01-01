@@ -64,6 +64,7 @@ function App(){
  const [done,setDone]=useState(()=>{try{return JSON.parse(localStorage.getItem('riazi-done')||'[]')}catch{return []}})
  const [quizHistory,setQuizHistory]=useState(()=>{try{return JSON.parse(localStorage.getItem('riazi-quiz-history')||'[]')}catch{return []}})
  const [qIndex,setQIndex]=useState(0),[answers,setAnswers]=useState({}),[finished,setFinished]=useState(false),[quizQuestions,setQuizQuestions]=useState([]),[quizGrade,setQuizGrade]=useState('7'),[quizChapter,setQuizChapter]=useState('1'),[quizTrack,setQuizTrack]=useState('general'),[quizMode,setQuizMode]=useState('choice'),[quizLoading,setQuizLoading]=useState(false),[quizIsSample,setQuizIsSample]=useState(false)
+ const [quizImage,setQuizImage]=useState(''),[quizImageName,setQuizImageName]=useState(''),[quizImageAnalysis,setQuizImageAnalysis]=useState(''),[quizImageLoading,setQuizImageLoading]=useState(false);const quizCameraRef=useRef(null),quizGalleryRef=useRef(null)
  const [gameGrade,setGameGrade]=useState(''),[gameChapter,setGameChapter]=useState(null),[availableGames,setAvailableGames]=useState([]),[activeGame,setActiveGame]=useState(null),[gameStep,setGameStep]=useState(0),[gameResponses,setGameResponses]=useState({}),[gameFinished,setGameFinished]=useState(false),[matchPick,setMatchPick]=useState(null)
  const welcomeText='سلام قهرمان ریاضی! 🌟 من هوش مصنوعی اختصاصی باران هستم و ازتون میخوام سؤال درسی‌ات را بنویس یا از برگه‌ات عکس بگیر تا با هم بررسی کنیم.'
  const [chat,setChat]=useState([{role:'bot',text:welcomeText}]),[chatInput,setChatInput]=useState(''),[chatImage,setChatImage]=useState(''),[chatImageName,setChatImageName]=useState(''),[aiLoading,setAiLoading]=useState(false),[aiConnection,setAiConnection]=useState('checking'),[topicHistory,setTopicHistory]=useState([])
@@ -107,7 +108,29 @@ function App(){
   }catch(error){notify(error.message||'ارتباط با بانک سؤال برقرار نشد.')}
   finally{setQuizLoading(false)}
  }
- const resetQuiz=()=>{setQuizQuestions([]);setAnswers({});setFinished(false);setQIndex(0);setQuizIsSample(false)}
+ const handleQuizImage=(file)=>{
+  if(!file)return;
+  if(!file.type.startsWith('image/')){notify('لطفاً یک فایل تصویری انتخاب کن.');return}
+  if(file.size>4*1024*1024){notify('حجم عکس باید کمتر از ۴ مگابایت باشد.');return}
+  const reader=new FileReader();
+  reader.onload=()=>{setQuizImage(String(reader.result||''));setQuizImageName(file.name);setQuizImageAnalysis('')};
+  reader.onerror=()=>notify('خواندن تصویر انجام نشد؛ دوباره تلاش کن.');
+  reader.readAsDataURL(file);
+ }
+ const analyzeQuizImage=async()=>{
+  if(!quizImage||!quizQuestions[qIndex])return;
+  setQuizImageLoading(true);setQuizImageAnalysis('');
+  try{
+   const q=quizQuestions[qIndex];
+   const result=await askMathTeacher({
+    message:'این تصویر، پاسخ دست‌نویس دانش‌آموز به سؤال زیر است. پاسخ دانش‌آموز را دقیق بخوان؛ اگر بخشی ناخواناست حدس نزن و همان بخش را مشخص کن. سپس راه‌حل را با پاسخ مورد انتظار و معیار تصحیح مقایسه کن و بگو کدام قسمت درست یا نادرست است. سؤال: '+q.q+'\nپاسخ مورد انتظار: '+q.answer+'\nراه‌حل و معیار: '+q.why+'\nپاسخ دانش‌آموز در تصویر را بخوان و ارزیابی کن.',
+    imageData:quizImage,grade:'نهم',track:'general',chapter:'فصل اول: مجموعه‌ها',mode:'quiz-answer-review'
+   });
+   setQuizImageAnalysis(cleanTutorText(result.answer));
+  }catch(error){setQuizImageAnalysis(error.message||'تحلیل تصویر انجام نشد.')}
+  finally{setQuizImageLoading(false)}
+ }
+ const resetQuiz=()=>{setQuizQuestions([]);setAnswers({});setFinished(false);setQIndex(0);setQuizIsSample(false);setQuizImage('');setQuizImageName('');setQuizImageAnalysis('')}
  const sendChat=async()=>{
   const q=chatInput.trim();if(!q&&!chatImage)return;
   const userMessage={role:'user',text:q||'لطفاً این تصویر ریاضی را بررسی کن.',imageData:chatImage};
@@ -193,7 +216,13 @@ return <div className="app-shell" dir="rtl">
      <div className="quiz-count-note"><strong>حداکثر ۱۰ سؤال</strong><span>از بانک منتشرشده یا تمرین نمونهٔ همان مبحث</span></div>
      <button className="primary-btn" onClick={startQuiz} disabled={quizLoading}>{quizLoading?'در حال دریافت سؤال‌ها…':'شروع آزمون'} <ChevronLeft size={17}/></button>
     </div>:!finished?<><div className="quiz-progress"><span>پرسش {(qIndex+1).toLocaleString('fa-IR')} از {quizQuestions.length.toLocaleString('fa-IR')}</span><div><i style={{width:((qIndex+1)/quizQuestions.length*100)+'%'}}/></div></div>{quizIsSample&&<p className="quiz-count-note">تمرین نمونهٔ آموزشی · هنوز سؤال منتشرشده‌ای در بانک این فصل وجود ندارد.</p>}<h3>{quizQuestions[qIndex].q}</h3>
-     {quizQuestions[qIndex].type==='written'?<div className="written-answer"><input value={answers[qIndex]??''} onChange={e=>setAnswers(v=>({...v,[qIndex]:e.target.value}))} placeholder="پاسخ عددی خود را بنویس..." inputMode="decimal"/><small>پاسخ تشریحی این بانک فعلاً به شکل پاسخ عددی بررسی می‌شود.</small></div>:<div className="quiz-options">{quizQuestions[qIndex].a.map((a,i)=><button key={a} className={answers[qIndex]===i?'picked':''} onClick={()=>setAnswers(v=>({...v,[qIndex]:i}))}>{a}</button>)}</div>}
+     {quizQuestions[qIndex].type==='written'?<div className="written-answer"><textarea value={answers[qIndex]??''} onChange={e=>setAnswers(v=>({...v,[qIndex]:e.target.value}))} placeholder="پاسخ تشریحی خود را بنویس..." rows={4}/><small>می‌توانی پاسخ را تایپ کنی یا از دست‌نوشته‌ات عکس بگیری و برای معلم هوشمند بفرستی.</small>
+      <div className="quiz-image-actions"><button type="button" className="ghost-btn" onClick={()=>quizCameraRef.current?.click()}><Camera size={16}/> گرفتن عکس با دوربین</button><button type="button" className="ghost-btn" onClick={()=>quizGalleryRef.current?.click()}>انتخاب از گالری</button></div>
+      <input ref={quizCameraRef} className="hidden-file" type="file" accept="image/*" capture="environment" onChange={e=>handleQuizImage(e.target.files?.[0])}/>
+      <input ref={quizGalleryRef} className="hidden-file" type="file" accept="image/*" onChange={e=>handleQuizImage(e.target.files?.[0])}/>
+      {quizImage&&<div className="quiz-image-preview"><img src={quizImage} alt="تصویر پاسخ دست‌نویس"/><div><span>{quizImageName}</span><button type="button" onClick={()=>{setQuizImage('');setQuizImageName('');setQuizImageAnalysis('')}}>حذف عکس</button><button type="button" onClick={analyzeQuizImage} disabled={quizImageLoading}>{quizImageLoading?'در حال تحلیل…':'تحلیل پاسخ با معلم هوشمند'}</button></div></div>}
+      {quizImageAnalysis&&<div className="quiz-image-analysis"><b>نتیجهٔ تحلیل تصویر</b><p>{quizImageAnalysis}</p></div>}
+     </div>:<div className="quiz-options">{quizQuestions[qIndex].a.map((a,i)=><button key={a} className={answers[qIndex]===i?'picked':''} onClick={()=>setAnswers(v=>({...v,[qIndex]:i}))}>{a}</button>)}</div>}
      <div className="quiz-controls"><button className="ghost-btn" disabled={qIndex===0} onClick={()=>setQIndex(i=>i-1)}>قبلی</button><button className="primary-btn" disabled={answers[qIndex]===undefined||String(answers[qIndex]).trim()===''} onClick={()=>qIndex===quizQuestions.length-1?finishQuiz():setQIndex(i=>i+1)}>{qIndex===quizQuestions.length-1?'دیدن نتیجه':'سؤال بعدی'} <ChevronLeft size={17}/></button></div>
     </>:<div className="quiz-result"><span className="result-trophy"><Trophy size={38}/></span><h2>{quizIsSample?'نتیجهٔ تمرین نمونه':'نتیجهٔ آزمون تو'}</h2><strong>{Math.round(20*quizQuestions.filter((q,i)=>q.type==='written'?normalizeAnswer(answers[i]).trim()===q.answer:Number(answers[i])===q.correct).length/quizQuestions.length).toLocaleString('fa-IR')} از ۲۰</strong><p>{quizQuestions.filter((q,i)=>q.type==='written'?normalizeAnswer(answers[i]).trim()===q.answer:Number(answers[i])===q.correct).length.toLocaleString('fa-IR')} پاسخ درست از {quizQuestions.length.toLocaleString('fa-IR')} پرسش</p>{quizQuestions.map((q,i)=>{const ok=q.type==='written'?normalizeAnswer(answers[i]).trim()===q.answer:Number(answers[i])===q.correct;return <div className="answer-review" key={q.id}><b>{i+1}. {q.q}</b><small className={ok?'correct':'wrong'}>{ok?'پاسخ درست':'پاسخ صحیح: '+(q.type==='written'?q.answer:q.a[q.correct])}</small><p>{q.why}</p></div>})}<button className="primary-btn" onClick={resetQuiz}><RotateCcw size={17}/> تنظیم آزمون جدید</button></div>}
    </div></section>}
