@@ -151,7 +151,7 @@ return <div className="app-shell" dir="rtl">
    <button className="brand" onClick={()=>go('خانه')}><span className="brand-mark"><Calculator size={25}/><i>✦</i></span><span><b>ریاضی<span>آسان</span></b><small>دنیای شیرین یادگیری ریاضی</small></span></button>
    <nav className="desktop-nav">{navItems.map(([n,I])=><button key={n} className={'nav-link '+(page===n?'active':'')} onClick={()=>go(n)}>{n}</button>)}</nav>
    <div className="header-actions"><button className="profile-btn" onClick={()=>go('پیشرفت من')}><span className="avatar">ب</span><span>پیشرفت من</span></button><button className="menu-btn" onClick={()=>setMobile(!mobile)} aria-label="منو">{mobile?<X/>:<Menu/>}</button></div>
-   <button className="creator-logo" onClick={()=>go('درباره من')} aria-label="باران عبدی"><span className="creator-mark">BA<small>✦</small></span><span><b>باران عبدی</b><small>Baran Abdi</small></span></button>
+   <button className="creator-logo" onClick={()=>go('درباره من')} aria-label="باران عبدی"><img className="creator-logo-image" src="/logo.png" alt="باران عبدی | Baran Abdi"/></button>
   </header>
   {mobile&&<div className="mobile-menu">{navItems.map(([n])=><button key={n} onClick={()=>go(n)}>{n}</button>)}</div>}
   <main>
@@ -209,7 +209,7 @@ return <div className="app-shell" dir="rtl">
    
    <section className="progress-strip"><div><Award/><span><b>پیشرفت تو ذخیره می‌شود</b><small>{done.length.toLocaleString('fa-IR')} فعالیت تکمیل‌شده روی این دستگاه</small></span></div><div className="progress-bar"><i style={{width:Math.min(100,done.length*8)+'%'}}/></div></section>
   </main>
-<footer><div className="footer-brand"><span className="brand-mark"><Calculator size={21}/></span><b>ریاضی آسان</b></div><span className="designer-credit">طراح: <strong>باران عبدی</strong></span><small>ساخته‌شده برای لذت بردن از یادگیری ریاضی ✦</small></footer>
+<footer><div className="footer-brand"><img className="footer-logo-image" src="/logo.png" alt="باران عبدی | Baran Abdi"/><b>ریاضی آسان</b></div><span className="designer-credit">طراح: <strong>باران عبدی</strong></span><small>ساخته‌شده برای لذت بردن از یادگیری ریاضی ✦</small></footer>
 <nav className="site-bottom-nav" aria-label="ناوبری اصلی">
    <button className={page==='خانه'?'selected':''} onClick={()=>go('خانه')}><Home/><span>خانه</span></button>
    <button className={page==='پایه‌ها'?'selected':''} onClick={()=>go('پایه‌ها')}><BookOpen/><span>پایه‌ها</span></button>
