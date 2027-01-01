@@ -1,4 +1,4 @@
-const PRIMARY_MODEL = "@cf/qwen/qwen3-30b-a3b-fp8";
+const PRIMARY_MODEL = "@cf/qwen/qwen3.8-27b";
 const FALLBACK_MODEL = "@cf/google/gemma-4-26b-a4b-it";
 const VISION_MODEL = "@cf/moondream/moondream3.1-9B-A2B";
 const hits = new Map();
@@ -74,18 +74,21 @@ function answerQuality(answer) {
 }
 
 async function answerWithModels(env, messages) {
-  const settled = await Promise.allSettled([
-    env.AI.run(PRIMARY_MODEL, { messages, max_tokens: 1400, temperature: 0.2 }),
-    env.AI.run(FALLBACK_MODEL, { messages, max_tokens: 1400, temperature: 0.2 })
-  ]);
-  const candidates = settled.map((item, index) => ({
-    answer: item.status === "fulfilled" ? extractText(item.value) : "",
-    model: index === 0 ? PRIMARY_MODEL : FALLBACK_MODEL
-  })).filter(item => item.answer.trim() && answerQuality(item.answer) > 0);
-  if (!candidates.length) throw new Error("پاسخ‌گویی هوشمند فعلاً ممکن نیست. ممکن است سرویس یا سهمیهٔ مدل‌ها در دسترس نباشد؛ کمی بعد دوباره تلاش کن.");
-  candidates.sort((a, b) => answerQuality(b.answer) - answerQuality(a.answer));
-  const best = candidates[0];
-  return { answer: cleanTutorAnswer(best.answer), model: best.model, fallback: best.model === FALLBACK_MODEL, modelsResponded: candidates.length };
+  try {
+    const primaryResult = await env.AI.run(PRIMARY_MODEL, { messages, max_tokens: 1400, temperature: 0.2 });
+    const primaryAnswer = extractText(primaryResult);
+    if (primaryAnswer.trim() && answerQuality(primaryAnswer) > 0) {
+      return { answer: cleanTutorAnswer(primaryAnswer), model: PRIMARY_MODEL, fallback: false, modelsResponded: 1 };
+    }
+  } catch {}
+  try {
+    const fallbackResult = await env.AI.run(FALLBACK_MODEL, { messages, max_tokens: 1400, temperature: 0.2 });
+    const fallbackAnswer = extractText(fallbackResult);
+    if (fallbackAnswer.trim() && answerQuality(fallbackAnswer) > 0) {
+      return { answer: cleanTutorAnswer(fallbackAnswer), model: FALLBACK_MODEL, fallback: true, modelsResponded: 1 };
+    }
+  } catch {}
+  throw new Error("معلم هوشمند موقتاً پاسخ نمی‌دهد. مدل اصلی و مدل پشتیبان در دسترس نبودند؛ کمی بعد دوباره تلاش کن.");
 }
 
 export default {
@@ -149,8 +152,8 @@ export default {
       const gradeRaw = url.searchParams.get("grade");
       const chapterRaw = url.searchParams.get("chapter");
       const track = url.searchParams.get("track") || "general";
-      const validTracks = new Set(["general", "math_physics", "experimental_sciences", "humanities"]);
-      if (gradeRaw && (!/^\d+$/.test(gradeRaw) || Number(gradeRaw) < 7 || Number(gradeRaw) > 12)) {
+      const validTracks = new Set(["general"]);
+      if (gradeRaw && (!/^\d+$/.test(gradeRaw) || Number(gradeRaw) < 7 || Number(gradeRaw) > 9)) {
         return withCors(json({ error: "پایه تحصیلی معتبر نیست." }, 400), request);
       }
       if (!validTracks.has(track)) return withCors(json({ error: "رشته تحصیلی معتبر نیست." }, 400), request);
@@ -163,7 +166,7 @@ export default {
       const type = url.searchParams.get("type");
       const validTypes = new Set(["multiple_choice", "constructed_response", "integrated"]);
       if (type && type !== "mixed" && !validTypes.has(type)) return withCors(json({ error: "نوع سؤال معتبر نیست." }, 400), request);
-      const where = ["status = 'published'"];
+      const where = ["status = 'published'", "grade IN (7, 8, 9)"];
       const values = [];
       if (type && type !== "mixed") { where.push("question_type = ?"); values.push(type); }
       if (gradeRaw) { where.push("grade = ?"); values.push(Number(gradeRaw)); }
