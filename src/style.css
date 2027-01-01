@@ -323,3 +323,11 @@ footer>.designer-credit strong{color:#ffe35b}
 .page-daily-fact{display:grid;gap:8px;margin:24px 0 18px;padding:17px 20px;border-radius:19px;border:1px solid #b66cff;background:linear-gradient(120deg,#4313a8,#102f79 70%,#06426f);box-shadow:0 0 22px #8d4dff35;color:#fff;line-height:1.9}
 .page-daily-fact span{font-weight:1000;color:#ffe35a;font-size:14px}
 .page-daily-fact b{font-size:13px;font-weight:700}
+
+
+/* Let the student illustration break the top edge like the reference artwork */
+.reference-home{overflow:visible}
+.reference-character{position:relative;z-index:5;transform:translateY(-42px) scale(1.08);transform-origin:center bottom;margin-bottom:-42px;border-radius:0;mask-image:none}
+@media(max-width:900px){.reference-character{transform:translateY(-36px) scale(1.06);margin-bottom:-36px}}
+@media(max-width:620px){.reference-character{transform:translateY(-28px) scale(1.08);margin-bottom:-28px}}
+@media(max-width:380px){.reference-character{transform:translateY(-24px) scale(1.06);margin-bottom:-24px}}
