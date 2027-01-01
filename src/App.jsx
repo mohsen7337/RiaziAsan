@@ -72,7 +72,7 @@ function App(){
  const chatFileRef=useRef(null),healthCheckedRef=useRef(false),lessonAudioRef=useRef(null)
  const [lessonAudioUrl,setLessonAudioUrl]=useState(''),[lessonAudioLoading,setLessonAudioLoading]=useState(false)
  const [lessonVoice,setLessonVoice]=useState('male'),[lessonStyle,setLessonStyle]=useState('friendly')
- useEffect(()=>{if(page!=='معلم هوشمند'||healthCheckedRef.current)return;healthCheckedRef.current=true;let active=true;setAiConnection('checking');fetch('https://riaziasan.drpanda-joon.workers.dev/api/health',{cache:'no-store'}).then(async response=>{const data=await response.json().catch(()=>({}));if(!response.ok||!data.connected)throw new Error('AI unavailable');if(active)setAiConnection('connected')}).catch(()=>{if(active)setAiConnection('disconnected')});return()=>{active=false}},[page])
+ useEffect(()=>{if(page!=='معلم هوشمند'||healthCheckedRef.current)return;healthCheckedRef.current=true;let active=true;setAiConnection('checking');fetch('https://api.neshanchi.ir/api/health',{cache:'no-store'}).then(async response=>{const data=await response.json().catch(()=>({}));if(!response.ok||!data.connected)throw new Error('AI unavailable');if(active)setAiConnection('connected')}).catch(()=>{if(active)setAiConnection('disconnected')});return()=>{active=false}},[page])
  const [search,setSearch]=useState('')
  const notify=(s)=>{setToast(s);window.clearTimeout(window.__riaziToast);window.__riaziToast=window.setTimeout(()=>setToast(''),2600)}
  const openGrade=(g)=>{setGrade(g);setTrack('');setChapter(null);setPage('پایه‌ها')}
@@ -85,7 +85,7 @@ function App(){
   try{
    const selectedType=quizMode==='choice'?'multiple_choice':quizMode==='written'?'constructed_response':'mixed';
    const params=new URLSearchParams({grade:quizGrade,track:quizTrack,chapter:quizChapter,limit:'100',type:selectedType});
-    const response=await fetch('https://riaziasan.drpanda-joon.workers.dev/api/questions?'+params.toString());
+    const response=await fetch('https://api.neshanchi.ir/api/questions?'+params.toString());
    const data=await response.json().catch(()=>({}));
    if(!response.ok||!data.ok)throw new Error(data.error||'دریافت سؤال‌ها ممکن نشد.');
    const pool=(data.questions||[]).map(row=>{
